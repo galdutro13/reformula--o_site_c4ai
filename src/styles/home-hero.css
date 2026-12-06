@@ -4,6 +4,21 @@
   background: #fff;
 }
 
+.home-hero::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+
+  /* O quadro de 370 px termina 63 px após o ciclo de oito fileiras. */
+  background: url('./home-grid.svg#svgView(viewBox(0,0,38,307))') left 0 bottom
+    63px / 38px 307px repeat;
+  opacity: 0.38;
+  filter: blur(0.425px);
+  mask-image: linear-gradient(#000 calc(100% - 93.25px), transparent);
+  clip-path: inset(0);
+}
+
 .home-hero .hero-inner {
   display: grid;
   grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);

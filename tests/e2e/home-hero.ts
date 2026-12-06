@@ -15,7 +15,18 @@ async function assertHeroLayout(hero: Locator, desktop: boolean) {
     };
     const headingStyle = getComputedStyle(heading);
     const heroStyle = getComputedStyle(el);
+    const grid = getComputedStyle(el, '::before');
     return {
+      grid: {
+        base: heroStyle.backgroundColor,
+        image: grid.backgroundImage,
+        size: grid.backgroundSize,
+        positionY: grid.backgroundPositionY,
+        fade: grid.maskImage,
+        repeat: grid.backgroundRepeat,
+        opacity: grid.opacity,
+        filter: grid.filter,
+      },
       hero: box(el),
       inner: box(inner),
       text: box(text),
@@ -28,6 +39,16 @@ async function assertHeroLayout(hero: Locator, desktop: boolean) {
       paddingTop: Number.parseFloat(heroStyle.paddingTop),
       paddingBottom: Number.parseFloat(heroStyle.paddingBottom),
     };
+  });
+  expect(geometry.grid).toEqual({
+    base: 'rgb(255, 255, 255)',
+    image: expect.stringContaining('#svgView(viewBox(0,0,38,307))'),
+    size: '38px 307px',
+    positionY: 'calc(100% - 63px)',
+    fade: 'linear-gradient(rgb(0, 0, 0) calc(100% - 93.25px), rgba(0, 0, 0, 0))',
+    repeat: 'repeat',
+    opacity: '0.38',
+    filter: 'blur(0.425px)',
   });
   expect(geometry.action.height).toBeGreaterThanOrEqual(48);
   expect(geometry.action.y - geometry.heading.bottom).toBeGreaterThanOrEqual(
