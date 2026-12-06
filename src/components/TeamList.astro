@@ -1,0 +1,34 @@
+---
+import { teams, teamSize, type TeamProject } from '../content/teams';
+import type { Locale } from '../i18n/ui';
+
+interface Props {
+  project: TeamProject;
+  locale: Locale;
+}
+const { project, locale } = Astro.props;
+const groups = teams[project];
+const { scrollable } = teamSize(groups);
+const pt = locale === 'pt';
+const label = pt ? `Equipe do projeto ${project}` : `${project} team`;
+const formatter = new Intl.ListFormat(pt ? 'pt-BR' : 'en-GB');
+---
+
+<div
+  class:list={['rich-text', { 'team-scroll': scrollable }]}
+  role={scrollable ? 'region' : undefined}
+  tabindex={scrollable ? 0 : undefined}
+  aria-label={scrollable ? label : undefined}
+>
+  <ul>
+    {groups.map(({ role, names }) =>
+      role ? (
+        <li>
+          <strong>{role[locale]}:</strong> {formatter.format(names)}.
+        </li>
+      ) : (
+        names.map((name) => <li>{name}</li>)
+      ),
+    )}
+  </ul>
+</div>

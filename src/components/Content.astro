@@ -3,6 +3,7 @@ import { getEntry } from 'astro:content';
 import Content from './Content.astro';
 import Embed from './Embed.astro';
 import Media from './Media.astro';
+import TeamList from './TeamList.astro';
 import type { Block } from '../content/model';
 import type { Locale } from '../i18n/ui';
 import { contentHtml } from '../i18n/routes';
@@ -25,6 +26,9 @@ const rendered = resolved.flat();
 
 {rendered.map((block) => (
   <>
+    {block.type === 'team' && (
+      <TeamList project={block.project} locale={locale} />
+    )}
     {block.type === 'html' && (
       <div class="rich-text" set:html={contentHtml(block.html)} />
     )}

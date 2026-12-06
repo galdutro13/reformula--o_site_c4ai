@@ -96,10 +96,7 @@ async function assertHeaderDimensions(header: Locator, desktop: boolean) {
 
 async function assertDesktopArrowSpacing(navigation: Locator) {
   const distances = await navigation.evaluate((element) => {
-    const labels = [
-      ...element.querySelectorAll('.nav-expandable > a'),
-      element.querySelector('.resource-label')!,
-    ];
+    const labels = [...element.querySelectorAll('.nav-expandable > a')];
     return labels.map((label) => {
       const text = Array.from(label.childNodes).find(
         (node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
@@ -114,7 +111,7 @@ async function assertDesktopArrowSpacing(navigation: Locator) {
       );
     });
   });
-  expect(distances).toHaveLength(3);
+  expect(distances).toHaveLength(2);
   for (const distance of distances) {
     expect(distance).toBeGreaterThanOrEqual(7);
     expect(distance).toBeLessThanOrEqual(9);
@@ -126,7 +123,7 @@ async function assertDesktopMenuSpacing(navigation: Locator) {
   const geometry = await navigation.evaluate((element) => {
     const rows = Array.from(element.querySelectorAll(':scope > ul > li'));
     const content = rows.map((row) => {
-      const label = row.querySelector(':scope > a, .resource-label')!;
+      const label = row.querySelector(':scope > a')!;
       const text = Array.from(label.childNodes).find(
         (node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
       )!;
@@ -180,7 +177,7 @@ async function assertDesktopMenuSpacing(navigation: Locator) {
       }),
     };
   });
-  expect(geometry.gaps).toHaveLength(4);
+  expect(geometry.gaps).toHaveLength(3);
   for (const gap of geometry.gaps) {
     expect(gap).toBeGreaterThanOrEqual(39);
     expect(gap).toBeLessThanOrEqual(41);
@@ -188,7 +185,7 @@ async function assertDesktopMenuSpacing(navigation: Locator) {
   expect(Math.max(...geometry.gaps) - Math.min(...geometry.gaps)).toBeLessThan(
     1,
   );
-  expect(geometry.controls).toHaveLength(7);
+  expect(geometry.controls).toHaveLength(6);
   for (const [index, control] of geometry.controls.entries()) {
     expect(control.width).toBeGreaterThanOrEqual(
       control.desktopArrow ? 24 : 44,
@@ -199,12 +196,8 @@ async function assertDesktopMenuSpacing(navigation: Locator) {
         geometry.controls[index - 1].right,
       );
   }
-  expect(geometry.arrowTargets).toHaveLength(3);
-  const arrowLimits = [
-    geometry.controls[3].left,
-    geometry.controls[6].left,
-    geometry.right,
-  ];
+  expect(geometry.arrowTargets).toHaveLength(2);
+  const arrowLimits = [geometry.controls[3].left, geometry.right];
   for (const [index, target] of geometry.arrowTargets.entries()) {
     expect(Math.abs(target.width - 24)).toBeLessThanOrEqual(1);
     expect(target.height).toBeGreaterThanOrEqual(44);
@@ -224,7 +217,7 @@ async function assertMobileNavigationAlignment(navigation: Locator) {
     );
     const labels = Array.from(element.querySelectorAll(':scope > ul > li')).map(
       (row) => {
-        const label = row.querySelector(':scope > a, .resource-label')!;
+        const label = row.querySelector(':scope > a')!;
         const text = Array.from(label.childNodes).find(
           (node) =>
             node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
@@ -238,13 +231,13 @@ async function assertMobileNavigationAlignment(navigation: Locator) {
     );
     return { right, centers, labels };
   });
-  expect(geometry.centers).toHaveLength(3);
+  expect(geometry.centers).toHaveLength(2);
   for (const center of geometry.centers)
     expect(Math.abs(center - geometry.right + 22)).toBeLessThanOrEqual(1);
   expect(
     Math.max(...geometry.centers) - Math.min(...geometry.centers),
   ).toBeLessThan(1);
-  expect(geometry.labels).toHaveLength(5);
+  expect(geometry.labels).toHaveLength(4);
   expect(
     Math.max(...geometry.labels) - Math.min(...geometry.labels),
   ).toBeLessThan(1);
@@ -299,32 +292,24 @@ for (const locale of ['pt', 'en'] as const) {
       await expect(navigation).toBeVisible();
       if (width === 1440 || width === 1241)
         await assertDesktopMenuSpacing(navigation);
-      await expect(navigation.locator(':scope > ul > li')).toHaveCount(5);
+      await expect(navigation.locator(':scope > ul > li')).toHaveCount(4);
       await expect(navigation.locator(':scope > ul > li > a')).toHaveCount(4);
       expect(
         await navigation
           .locator(':scope > ul > li')
           .evaluateAll((rows) =>
             rows.map((row) =>
-              row
-                .querySelector(':scope > a, .resource-label')
-                ?.textContent?.trim(),
+              row.querySelector(':scope > a')?.textContent?.trim(),
             ),
           ),
-      ).toEqual([
-        ...required.items.map((item) => item.label),
-        required.resources,
-      ]);
+      ).toEqual(required.items.map((item) => item.label));
       await expect(
         navigation.locator(':scope > ul > li > details'),
-      ).toHaveCount(3);
+      ).toHaveCount(2);
       for (const item of required.items)
         await expect(
           navigation.getByRole('link', { name: item.label, exact: true }),
         ).toHaveAttribute('href', item.href);
-      await expect(
-        navigation.locator('.resource-menu > summary'),
-      ).toHaveAccessibleName(required.resources);
       const languages = header.getByRole('navigation', {
         name: required.languageName,
         exact: true,
@@ -359,7 +344,7 @@ for (const locale of ['pt', 'en'] as const) {
     }
   });
 
-  test(`${locale}: menus Sobre, Notícias e Recursos funcionam por Enter e Espaço e preservam destinos`, async ({
+  test(`${locale}: menus Sobre e Notícias funcionam por Enter e Espaço e preservam destinos`, async ({
     page,
   }) => {
     await page.goto(required.path);
@@ -486,8 +471,7 @@ for (const locale of ['pt', 'en'] as const) {
           .nth(expected.index);
         const summary = panel.locator(':scope > summary');
         const chevron = summary.locator('.nav-chevron');
-        const interaction =
-          expected.className === 'submenu' ? panel.locator('..') : summary;
+        const interaction = panel.locator('..');
         const before = await interaction.evaluate(
           (el) => getComputedStyle(el).backgroundColor,
         );
@@ -501,14 +485,12 @@ for (const locale of ['pt', 'en'] as const) {
         );
         await summary.press('Space');
         await expect(panel).not.toHaveAttribute('open');
-        if (expected.className === 'submenu') {
-          await expect(summary).toHaveCSS('border-left-width', '0px');
-          const direct = panel.locator('..').locator(':scope > a');
-          await expect(direct).toHaveAttribute('href', expected.firstHref);
-          await expect(direct).toHaveAccessibleName(
-            required.items[expected.index === 0 ? 1 : 3].label,
-          );
-        }
+        await expect(summary).toHaveCSS('border-left-width', '0px');
+        const direct = panel.locator('..').locator(':scope > a');
+        await expect(direct).toHaveAttribute('href', expected.firstHref);
+        await expect(direct).toHaveAccessibleName(
+          required.items[expected.index === 0 ? 1 : 3].label,
+        );
       }
       const about = navigation.locator(':scope > ul > li > a').nth(1);
       await about.focus();
@@ -530,7 +512,7 @@ for (const locale of ['pt', 'en'] as const) {
       );
       await assertMobileNavigationAlignment(navigation);
       const rows = navigation.locator(':scope > ul > li');
-      await expect(rows).toHaveCount(5);
+      await expect(rows).toHaveCount(4);
       const navBox = (await navigation.boundingBox())!;
       for (const row of await rows.all()) {
         const box = (await row.boundingBox())!;
@@ -551,10 +533,6 @@ for (const locale of ['pt', 'en'] as const) {
           Math.abs(arrowBox.x + arrowBox.width - navBox.x - navBox.width),
         ).toBeLessThanOrEqual(1);
       }
-      const resourceBox = (await navigation
-        .locator('.resource-menu > summary')
-        .boundingBox())!;
-      expect(Math.abs(resourceBox.width - navBox.width)).toBeLessThanOrEqual(1);
       const about = navigation.locator('details.submenu').first();
       const summary = about.locator(':scope > summary');
       const following = rows.nth(2);
@@ -802,15 +780,13 @@ for (const locale of ['pt', 'en'] as const) {
           await expect(menu).toHaveAttribute('open', '');
           await page.mouse.move(0, 0);
           await expect(menu).not.toHaveAttribute('open');
-          if (expected.className === 'submenu') {
-            const direct = group.locator(':scope > a');
-            await direct.hover();
-            await expect(menu).toHaveAttribute('open', '');
-            await direct.click();
-            await expect(page).toHaveURL(expected.firstHref);
-            await page.mouse.move(0, 0);
-            await page.goto(required.path);
-          }
+          const direct = group.locator(':scope > a');
+          await direct.hover();
+          await expect(menu).toHaveAttribute('open', '');
+          await direct.click();
+          await expect(page).toHaveURL(expected.firstHref);
+          await page.mouse.move(0, 0);
+          await page.goto(required.path);
         }
       }
     }

@@ -1,11 +1,9 @@
-import type { Locale } from './ui';
 export const labels = {
   pt: {
     home: 'Início',
     about: 'Sobre',
     research: 'Pesquisas',
     news: 'Notícias',
-    resources: 'Recursos',
     menu: 'Menu',
     closeMenu: 'Fechar',
     overview: 'Visão geral',
@@ -35,7 +33,6 @@ export const labels = {
     about: 'About',
     research: 'Research',
     news: 'News',
-    resources: 'Resources',
     menu: 'Menu',
     closeMenu: 'Close',
     overview: 'Overview',
@@ -91,16 +88,3 @@ export const newsSections = {
     ['others', 'Press & Media'],
   ],
 } as const;
-export function externalResources(locale: Locale) {
-  const pt = locale === 'pt';
-  return [
-    {
-      label: pt ? 'Publicações' : 'Publications',
-      href: `https://c4ai.inova.usp.br/${pt ? 'pt/publicacoes' : 'publications'}/`,
-    },
-    {
-      label: 'NLP2 – Web Portal',
-      href: 'https://sites.google.com/icmc.usp.br/nlp2',
-    },
-  ];
-}

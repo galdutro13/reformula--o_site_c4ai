@@ -1,6 +1,8 @@
 import { z } from 'astro/zod';
+import { teams, type TeamProject } from './teams.ts';
 
 export type Block =
+  | { type: 'team'; project: TeamProject }
   | { type: 'challenge'; ref: string }
   | { type: 'html'; html: string }
   | { type: 'heading'; level: 2 | 3; text: string }
@@ -23,6 +25,13 @@ export type Block =
 const localImage = z.string().regex(/^\/media\/[a-z0-9.-]+$/);
 export const blockSchema: z.ZodType<Block> = z.lazy(() =>
   z.discriminatedUnion('type', [
+    z.object({
+      type: z.literal('team'),
+      project: z.custom<TeamProject>(
+        (value) => typeof value === 'string' && Object.hasOwn(teams, value),
+        'Projeto de equipe desconhecido',
+      ),
+    }),
     z.object({ type: z.literal('challenge'), ref: z.string().min(1) }),
     z.object({
       type: z.literal('html'),

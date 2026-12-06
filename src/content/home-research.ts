@@ -73,7 +73,7 @@ export const homeResearchContent = {
     governance: {
       summary:
         'Investigation of the social and political impacts of artificial intelligence, focusing on public policy, regulation, deployment and evaluation of AI systems.',
-      label: 'Research areas',
+      label: 'Research topics',
       descriptions: {
         'governance-macro':
           'Studies of the impacts of AI on society, regulation and public policy.',

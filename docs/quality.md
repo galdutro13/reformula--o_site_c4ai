@@ -262,3 +262,15 @@ O plano aprovado substitui as expectativas manuais “Trabalhos anteriores”/�
 O contrato independente acrescenta a fotografia, suas dimensões e seu tratamento visual. O cenário adicional PT/EN verifica uma única imagem local carregada, atributos decorativos e prioritários, `cover`, opacidade, base escura, preenchimento do destaque e ausência de galeria ou script próprio. A publicação temporária exige a imagem nas duas páginas sob `/centro/` e igualdade dos bytes com o arquivo local existente. Não são alterados regras, limites, exclusões, retries, timeouts ou a lista de páginas obrigatórias.
 
 A [etapa de reformulação](reformulation.md#projetos-anteriores-e-foto-de-pesquisas--30102026) registra os resultados reais: qualidade aprovada com 22 testes de configuração e 838 testes de navegador, incluindo oito cenários adicionais PT/EN nos quatro projetos, mantendo o aviso preexistente de complexidade. A conferência adicional passou em 12 combinações de idioma, largura e JavaScript, com 12 capturas revisadas, chegada por teclado e contraste mínimo conservador de 5,42:1. Safari, Firefox, leitores de tela e dispositivos físicos não foram verificados nesta etapa.
+
+## Retirada de Recursos do cabeçalho — 06/12/2026
+
+A retirada solicitada reduz o cabeçalho a quatro opções, dois submenus e três intervalos. Os testes verificam a ausência do rótulo e dos destinos externos, inclusive na variante oculta. As tolerâncias de alinhamento, os tamanhos dos alvos e os testes de interação dos controles restantes permanecem iguais.
+
+## Listas de equipes — 06/12/2026
+
+A pedido do mantenedor, as verificações de URLs de equipe em NLP2, ProIndL e KEML deram lugar à comparação integral dos nomes e da ordem nos cinco projetos com lista nominal. A referência de testes em `tests/e2e/team-requirements.json` vem de uma segunda extração dos PDFs, independente das coleções. Os testes cobrem os IDs, a operação por teclado, a ausência de links e de texto adicional e as omissões aprovadas para KEML, AgriBio, MClimate e OceanML. Os destinos dos recursos continuam sujeitos às verificações anteriores.
+
+Por solicitação do mantenedor, os testes exigem cabeçalhos sem o total e verificam a ausência do aviso de rolagem nos dois idiomas. Preservam a comparação integral dos nomes. Cobrem o limite de dez e onze pessoas, a extração para busca, o agrupamento da HarpIA, o foco, a chegada ao último nome, a saída por Tab e a altura na impressão.
+
+O teste das equipes longas passa a exigir rolagem vertical permanente (`overflow-y: scroll`) e espaço reservado para a barra no Chromium. A aparência em repouso também exige conferência visual, pois a reserva de espaço por si só não garante a exibição do indicador. Sistemas com barras sobrepostas podem controlar a visibilidade da barra nativa.

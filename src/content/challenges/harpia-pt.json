@@ -62,7 +62,11 @@
       "children": [
         {
           "type": "html",
-          "html": "<p>Os créditos do projeto apresentam as seguintes responsabilidades:</p><ul><li><strong>Líderes de pesquisa:</strong> Anarosa Alvez Franco Brandão, Fabio Gagliardi Cozman e Sarajane Marques Peres.</li><li><strong>Pesquisadores:</strong> Bernardo Nunes Gonçalves, Fabio José Muneratti Ortega, Marcos Lopes e Paulo Pirozelli.</li><li><strong>Liderança de desenvolvimento e arquitetura:</strong> Vinícius Bitencourt Matos.</li><li><strong>Gestão de qualidade e divulgação:</strong> André Paulino de Lima.</li></ul>"
+          "html": "<p>Os créditos do projeto apresentam as seguintes responsabilidades:</p>"
+        },
+        {
+          "type": "team",
+          "project": "HarpIA"
         },
         {
           "type": "html",

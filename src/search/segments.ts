@@ -1,4 +1,5 @@
 import type { Block } from '../content/model';
+import { teams } from '../content/teams.ts';
 
 export interface SearchSegment {
   format: 'html' | 'text';
@@ -18,6 +19,11 @@ export async function searchSegments(
   const segments = await Promise.all(
     blocks.map(async (block): Promise<SearchSegment[]> => {
       switch (block.type) {
+        case 'team':
+          return teams[block.project].map(({ names }) => ({
+            format: 'text',
+            value: names.join(' '),
+          }));
         case 'html':
           return [{ format: 'html', value: block.html }];
         case 'heading':

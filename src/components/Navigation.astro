@@ -1,12 +1,7 @@
 ---
 import { pagePath, type PageId } from '../i18n/routes';
 import NavigationChevron from './NavigationChevron.astro';
-import {
-  labels,
-  aboutSections,
-  newsSections,
-  externalResources,
-} from '../i18n/navigation';
+import { labels, aboutSections, newsSections } from '../i18n/navigation';
 import type { Locale } from '../i18n/ui';
 interface Props {
   locale: Locale;
@@ -62,23 +57,4 @@ const current = (id: PageId) => {
       ) : null}
     </li>
   ))}
-  <li>
-    <details class="resource-menu" name={group} data-nav-submenu>
-      <summary>
-        <span class="resource-label">{t.resources}</span>
-        <span class="nav-arrow-slot" aria-hidden="true">
-          <NavigationChevron />
-        </span>
-      </summary>
-      <ul role="list">
-        {externalResources(locale).map((link) => (
-          <li>
-            <a href={link.href}>
-              {link.label} <small>({t.external})</small>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </details>
-  </li>
 </ul>

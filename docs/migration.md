@@ -44,7 +44,7 @@ Categorias e arquivos de autor/data permanecem no WordPress. A categoria princip
 
 O arquivo PT tem 11 itens classificados como Notícias na fonte, em páginas de oito e três. Há outros três artigos em português que a fonte classificava no arquivo inglês: Corpus Carolina, DemonumentaRA e línguas indígenas. Permanecem em português, acessíveis na seção adicional “Outros artigos em português no acervo”, na busca e na navegação entre artigos. A listagem inglesa reúne os 12 artigos em inglês, em páginas de oito e quatro. Isso evita apresentar os três artigos portugueses como traduções inglesas. As oito entradas iniciais em cada idioma seguem a ordem observada; empates de data preservam a ordem da fonte.
 
-Na migração inicial, Recursos e Oportunidades receberam destinos externos identificados. Oportunidades/Opportunities foi retirado do cabeçalho em 30/10/2026 por decisão do mantenedor; os destinos de Recursos permanecem. Publicações bibliográficas, parceiros, CID, NLP2, arquivos temáticos e candidaturas não foram migrados. Não há páginas vazias simulando esses serviços. Seu destino definitivo continua pendente. A busca local abrange todos os artigos migrados do idioma atual, sem consultar o WordPress.
+Na migração inicial, Recursos e Oportunidades receberam destinos externos identificados. Oportunidades/Opportunities foi retirado do cabeçalho em 30/10/2026 por decisão do mantenedor. Recursos/Resources e seus dois links saíram do cabeçalho em 06/12/2026. Publicações bibliográficas, parceiros, CID, NLP2, arquivos temáticos e candidaturas não foram migrados. Não há páginas vazias simulando esses serviços. Seu destino definitivo continua pendente. A busca local abrange todos os artigos migrados do idioma atual, sem consultar o WordPress.
 
 Fragmentos não são enviados ao servidor: eventual política de redirecionamentos deve combinar mapa de caminhos com preservação dos IDs. O mapa é documentação para decisão de lançamento, não configuração de redirecionamento. Não se propõe encaminhar material sem equivalente à Home.
 
@@ -84,3 +84,15 @@ Somente o iframe de `www.youtube-nocookie.com` usa `strict-origin-when-cross-ori
 ## Restauração da foto de Pesquisas — 30/10/2026
 
 O diagnóstico de 19/09 acima permanece histórico: as URLs do host de desenvolvimento falharam e não foram distribuídas. Por decisão posterior do mantenedor, Pesquisas PT/EN passa a reutilizar a fotografia equivalente já preservada a partir do host institucional e usada em Sobre, `/media/06fcd48f000b.jpg`. Não há nova coleta, alteração dos bytes ou reescrita do inventário de migração. O índice e a seção histórica passam a se chamar Projetos anteriores/Previous projects, preservando âncoras e conteúdo. A decisão e os resultados atuais estão no [registro da reformulação](reformulation.md#projetos-anteriores-e-foto-de-pesquisas--30102026).
+
+## Equipes dos projetos
+
+Em 06/12/2026, as tabelas em português passaram a ser a referência comum a PT e EN. As listas reproduzem a composição documentada nas fontes abaixo. A lista da KEML corrige a associação do painel inglês com AI Health. Para AgriBio, o mantenedor escolheu a edição de 2023, sem ano no rótulo, substituindo também o aviso de indisponibilidade em inglês. Por decisão editorial, saíram o painel de equipe do MClimate e as listas de ex-integrantes de KEML e AgriBio, cujos PDFs estavam indisponíveis. O mantenedor também solicitou a retirada do painel de equipe do OceanML, que continha apenas uma chamada em texto.
+
+- [NLP2](https://c4ai.inova.usp.br/C4AIrepositorios/Equipes/NLP2%20_Portugues_Equipes_modeloC4AI_23.pdf) — 88 nomes.
+- [ProIndL](https://c4ai.inova.usp.br/C4AIrepositorios/Equipes/PROINDL%20_port.pdf) — 14 nomes.
+- [KEML](https://c4ai.inova.usp.br/C4AIrepositorios/Equipes/KEML%20_Portugues_Equipes_modeloC4AI_23.pdf) — 47 nomes.
+- [AI Health (GOML)](https://c4ai.inova.usp.br/C4AIrepositorios/Equipes/GOML_Portugues_Equipes_modeloC4AI.pdf) — 42 nomes.
+- [AgriBio (2023)](https://c4ai.inova.usp.br/C4AIrepositorios/Equipes/AgriBio_Portugues_Equipes_modeloC4AI_23.pdf) — 75 nomes.
+
+Os blocos de equipe referenciam o projeto pelo nome. A fonte comum de nomes e funções em PT/EN é [team-members.json](../src/content/team-members.json). Na HarpIA, o total corresponde às pessoas citadas no painel, com acesso aos créditos completos.

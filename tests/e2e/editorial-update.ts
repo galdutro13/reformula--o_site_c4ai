@@ -1,6 +1,7 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import {
   researchSubareas,
+  researchTeams,
   aboutUpdate,
   leadershipPhotos,
   footerSocialLinks,
@@ -18,6 +19,13 @@ export async function assertSharedEditorial(page: Page, lang: string) {
       name: /^(Oportunidades|Opportunities)(?:\s|$)/,
       includeHidden: true,
     }),
+  ).toHaveCount(0);
+  const header = page.getByRole('banner');
+  await expect(header.getByText(/^(Recursos|Resources)$/i)).toHaveCount(0);
+  await expect(
+    header.locator(
+      'a[href="https://c4ai.inova.usp.br/pt/publicacoes/"], a[href="https://c4ai.inova.usp.br/publications/"], a[href="https://sites.google.com/icmc.usp.br/nlp2"]',
+    ),
   ).toHaveCount(0);
   const footer = page.getByRole('contentinfo');
   await expect(footer).toContainText(
@@ -155,6 +163,99 @@ for (const locale of ['pt', 'en'] as const) {
     await expect(harpia.locator('a[href^="mailto:"]')).toHaveCount(0);
   });
 
+  test(`${locale}: painéis de equipe exibem somente os nomes na ordem das fontes`, async ({
+    page,
+  }) => {
+    await page.goto(pt ? '/pt/pesquisas/' : '/en/research/');
+    const label = pt ? 'Equipe' : 'Team';
+    await expect(
+      page.getByText(
+        /Role para ver todos os integrantes|Scroll to see all team members/i,
+      ),
+    ).toHaveCount(0);
+    await expect(
+      page.locator('main a[href*="/Equipes/" i][href*=".pdf" i]'),
+    ).toHaveCount(0);
+    for (const anchor of ['Climate_B_eng', 'OceanML_B_eng']) {
+      const project = page.locator(`#${anchor}`);
+      await expect(project).toBeVisible();
+      await expect(
+        project.locator('summary').filter({ hasText: label }),
+      ).toHaveCount(0);
+    }
+    for (const team of researchTeams) {
+      const project = page.locator(`#${team.anchor}`);
+      await expect(project).not.toContainText(
+        /ex-(membros|integrantes)|former members/i,
+      );
+      const panel = project.locator(`details[id="${team[locale]}"]`);
+      const summary = panel.locator('summary');
+      const body = panel.locator('.panel-body');
+      await expect(summary).toHaveText(label);
+      await summary.press('Enter');
+      const list = body.getByRole('list');
+      await expect(list).toBeVisible();
+      await expect(list.locator(':scope > li')).toHaveText(team.names);
+      await expect(body).toHaveText(team.names.join(' '), {
+        useInnerText: true,
+      });
+      await expect(body.locator('a')).toHaveCount(0);
+      expect(
+        await list.evaluate((el) => el.scrollWidth - el.clientWidth),
+      ).toBeLessThanOrEqual(1);
+      const region = body.getByRole('region', {
+        name: pt ? `Equipe do projeto ${team.project}` : `${team.project} team`,
+        exact: true,
+      });
+      await page.keyboard.press('Tab');
+      await expect(region).toBeFocused();
+      await expect(region).toHaveCSS('outline-style', 'solid');
+      await expect(region).toHaveCSS('overflow-y', 'scroll');
+      if (
+        await region.evaluate(() =>
+          CSS.supports('selector(::-webkit-scrollbar)'),
+        )
+      ) {
+        expect(
+          await region.evaluate(
+            (el) =>
+              Math.round(el.getBoundingClientRect().width) - el.clientWidth,
+          ),
+        ).toBeGreaterThan(0);
+      }
+      const dimensions = await region.evaluate((el) => ({
+        height: el.clientHeight,
+        full: el.scrollHeight,
+        limit: Math.min(
+          10 * parseFloat(getComputedStyle(el).lineHeight),
+          innerHeight / 2,
+        ),
+      }));
+      expect(dimensions.full).toBeGreaterThan(dimensions.height);
+      expect(
+        Math.abs(dimensions.height - dimensions.limit),
+      ).toBeLessThanOrEqual(1);
+      await page.keyboard.press('End');
+      await expect
+        .poll(() =>
+          region.evaluate(
+            (el) => el.scrollHeight - el.clientHeight - el.scrollTop,
+          ),
+        )
+        .toBeLessThanOrEqual(1);
+      await expect(list.locator('li').last()).toBeInViewport();
+      await page.keyboard.press('Tab');
+      await expect(region).not.toBeFocused();
+      await page.emulateMedia({ media: 'print' });
+      expect(
+        await region.evaluate((el) => el.scrollHeight - el.clientHeight),
+      ).toBeLessThanOrEqual(1);
+      await page.emulateMedia({ media: 'screen' });
+      await summary.press('Space');
+      await expect(body).toBeHidden();
+    }
+  });
+
   test(`${locale}: KEML preserva equipe, recursos, contatos e painéis no histórico`, async ({
     page,
   }) => {
@@ -173,22 +274,6 @@ for (const locale of ['pt', 'en'] as const) {
     await expect(keml).toContainText(
       pt ? 'c4ai-keml@usp.br' : 'c4ai-graphml@usp.br',
     );
-    const teamLinks = pt
-      ? [
-          'https://c4ai.inova.usp.br/C4AIrepositorios/Equipes/KEML%20_Portugues_Equipes_modeloC4AI_23.pdf',
-          'https://c4ai.inova.usp.br/C4AIrepositorios/Equipes/KEML_Port_Equipes_C4AI_16_04_24_ex_membros.pdf',
-        ]
-      : [
-          'https://c4ai.inova.usp.br/C4AIrepositorios/Equipes/GOML_Ingles_Equipes_modeloC4AI.pdf',
-          'https://c4ai.inova.usp.br/C4AIrepositorios/Equipes/KEML_Eng_Equipes_C4AI_16_04_24_ex_members.pdf',
-        ];
-    expect(
-      await keml
-        .locator('details')
-        .first()
-        .locator('a')
-        .evaluateAll((els) => els.map((el) => el.getAttribute('href'))),
-    ).toEqual(teamLinks);
     await expect(
       keml.locator('details').last().locator('a').first(),
     ).toHaveAttribute(

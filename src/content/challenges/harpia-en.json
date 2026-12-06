@@ -62,7 +62,11 @@
       "children": [
         {
           "type": "html",
-          "html": "<p>The project credits list the following responsibilities:</p><ul><li><strong>Principal investigators:</strong> Anarosa Alvez Franco Brandão, Fabio Gagliardi Cozman and Sarajane Marques Peres.</li><li><strong>Researchers:</strong> Bernardo Nunes Gonçalves, Fabio José Muneratti Ortega, Marcos Lopes and Paulo Pirozelli.</li><li><strong>Development leadership and architecture:</strong> Vinícius Bitencourt Matos.</li><li><strong>Quality management and dissemination:</strong> André Paulino de Lima.</li></ul>"
+          "html": "<p>The project credits list the following responsibilities:</p>"
+        },
+        {
+          "type": "team",
+          "project": "HarpIA"
         },
         {
           "type": "html",

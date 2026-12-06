@@ -37,6 +37,44 @@
   padding: 1rem;
 }
 
+.team-scroll > ul {
+  margin: 0;
+  padding-inline: 1.5rem 0.5rem;
+}
+
+@media screen {
+  .team-scroll {
+    max-block-size: min(10lh, 50dvh);
+    overflow-y: scroll;
+    scrollbar-gutter: stable;
+  }
+}
+
+@media screen and (forced-colors: none) {
+  /* Uma largura explícita mantém a barra clássica em WebKit e Chromium. */
+  .team-scroll::-webkit-scrollbar {
+    width: 16px;
+  }
+
+  .team-scroll::-webkit-scrollbar-track {
+    background: var(--color-border);
+    border-radius: 8px;
+  }
+
+  .team-scroll::-webkit-scrollbar-thumb {
+    min-height: 32px;
+    background: var(--color-accent);
+    border: 3px solid var(--color-border);
+    border-radius: 8px;
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    .team-scroll {
+      scrollbar-color: var(--color-accent) var(--color-border);
+    }
+  }
+}
+
 .resource-note {
   display: inline-block;
   color: var(--color-muted);

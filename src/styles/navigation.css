@@ -67,10 +67,6 @@
   text-decoration: none;
 }
 
-.main-menu small {
-  font-size: 0.75rem;
-}
-
 .language-switcher {
   display: flex;
   flex-wrap: wrap;
@@ -133,15 +129,6 @@
   padding: 0;
 }
 
-.main-menu .resource-menu > summary {
-  gap: 0;
-  padding: 0 0.125rem 0 0;
-}
-
-.resource-label {
-  padding: 0.5rem 0.125rem 0.5rem 0.5rem;
-}
-
 .nav-arrow-slot {
   display: inline-flex;
   flex-shrink: 0;
@@ -181,11 +168,6 @@
   background: #fff;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-}
-
-.main-menu .resource-menu > ul {
-  right: 0;
-  left: auto;
 }
 
 .main-menu details li a {
@@ -359,19 +341,6 @@
     min-width: 2.75rem;
     margin-right: 0;
     margin-left: auto;
-  }
-
-  .main-menu .resource-menu {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .main-menu .resource-menu > summary {
-    padding: 0;
-  }
-
-  .resource-label {
-    padding-inline: 0.75rem;
   }
 
   .nav-arrow-slot {
