@@ -856,7 +856,7 @@ export const aboutLeadership = {
       },
       {
         name: 'João Paulo Veiga',
-        role: 'Coordenador de Impacto (atuação)',
+        role: 'Coordenador de Impacto',
         affiliation: 'Universidade de São Paulo — USP',
         biography:
           'Bacharel em Ciências Sociais, mestre e doutor em Ciência Política pela USP. Professor do Departamento de Ciência Política da FFLCH-USP e do Instituto de Relações Internacionais da USP.',
@@ -943,7 +943,7 @@ export const aboutLeadership = {
       },
       {
         name: 'João Paulo Veiga',
-        role: 'Impact Coordinator (acting)',
+        role: 'Impact Coordinator',
         affiliation: 'University of São Paulo — USP',
         biography:
           'Bachelor’s degree in Social Sciences and a master’s degree and PhD in Political Science from USP. Professor at USP’s Department of Political Science (FFLCH) and Institute of International Relations.',
