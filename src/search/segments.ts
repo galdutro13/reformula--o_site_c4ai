@@ -30,8 +30,6 @@ export async function searchSegments(
           return [{ format: 'text', value: block.text }];
         case 'image':
           return block.alt ? [{ format: 'text', value: block.alt }] : [];
-        case 'embed':
-          return [{ format: 'text', value: block.label }];
         case 'details':
           return [
             { format: 'text', value: block.label },
@@ -44,6 +42,9 @@ export async function searchSegments(
             await resolveChallenge(block.ref),
             resolveChallenge,
           );
+        default:
+          // Embedded content contributes its visible label to the search index.
+          return [{ format: 'text', value: block.label }];
       }
     }),
   );

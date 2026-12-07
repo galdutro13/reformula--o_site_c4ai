@@ -311,7 +311,13 @@ for (const locale of ['pt', 'en'] as const) {
     javaScriptEnabled,
   }) => {
     const required = aboutUpdate[locale];
+    const mapRequest = page.waitForRequest((request) =>
+      request.url().startsWith('https://www.google.com/maps/embed?'),
+    );
     await page.goto(required.path);
+    const request = await mapRequest;
+    expect(request.headers().referer).toBeUndefined();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
     const leadership = page.locator(`#${required.leadership}`);
     await expect(leadership.getByRole('heading', { level: 4 })).toHaveText([
       ...required.people,
@@ -382,17 +388,35 @@ for (const locale of ['pt', 'en'] as const) {
     await expect(page.locator('main')).not.toContainText(
       /Assista o vídeo do Workshop!|See the Workshop video!/,
     );
-    await expect(page.locator('iframe')).toHaveCount(0);
-    const map = page.locator(
-      '.external-embed[data-embed*="www.google.com/maps"]',
+    await expect(page.locator('iframe')).toHaveCount(1);
+    const frame = page.locator('iframe');
+    await expect(frame).toHaveAttribute(
+      'title',
+      pt
+        ? 'Localização do C4AI no Google Maps'
+        : 'C4AI location on Google Maps',
     );
-    await expect(map.getByRole('link')).toHaveAttribute(
-      'href',
+    await expect(frame).toHaveAttribute('src', request.url());
+    await expect(frame).toHaveAttribute('referrerpolicy', 'no-referrer');
+    await expect(frame).toHaveAttribute('loading', 'eager');
+    const map = page
+      .locator('.external-embed')
+      .filter({ has: page.locator('iframe') });
+    await expect(
+      map.getByRole('heading', {
+        level: 3,
+        name: pt ? 'Onde estamos' : 'Our location',
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(map.locator('a')).toHaveCount(0);
+    await expect(map.locator('button')).toHaveCount(0);
+    await expect(frame).toHaveAttribute(
+      'src',
       /google\.com\/maps\/embed\?pb=.*Center%20for%20Artificial%20Intelligence/,
     );
     if (!javaScriptEnabled) {
       await expect(workshop.getByRole('button')).toBeHidden();
-      await expect(map.getByRole('button')).toBeHidden();
     }
     const promos = page.locator('#Overlappable');
     await expect(promos.getByRole('heading', { level: 2 })).toHaveCount(1);

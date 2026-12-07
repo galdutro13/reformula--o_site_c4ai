@@ -2,6 +2,7 @@
 import { getEntry } from 'astro:content';
 import Content from './Content.astro';
 import Embed from './Embed.astro';
+import LocationMap from './LocationMap.astro';
 import Media from './Media.astro';
 import TeamList from './TeamList.astro';
 import type { Block } from '../content/model';
@@ -72,6 +73,9 @@ const rendered = resolved.flat();
           />
         </div>
       </details>
+    )}
+    {block.type === 'locationMap' && (
+      <LocationMap url={block.url} label={block.label} locale={locale} />
     )}
     {block.type === 'embed' && (
       <Embed url={block.url} label={block.label} locale={locale} />

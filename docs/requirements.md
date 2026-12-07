@@ -50,7 +50,7 @@ O escopo aprovado reúne a reunião de 29/09, o email de Fábio Cozman de 30/09 
 | E04 | Home com dois cartões responsivos, frase aprovada e sem destaque de diversidade; Sobre com apresentação revisada e destaques YouTube/Flickr | Textos, imagens, grid e navegação nos quatro projetos Chromium                   |
 | E05 | Sobre com seis integrantes na ordem aprovada, sem os blocos textuais dos cinco comitês; duas fotografias preservadas                        | Pessoas, descrições, links, ordem, imagens e textos alternativos                 |
 | E06 | Sobre sem Diversidade e Inclusão e Impacto & Parceiros; Difusão com Fernando Osório; somente `c4ai@usp.br` como email                       | Ausências restritas aos locais aprovados e conteúdo preservado das outras seções |
-| E07 | Workshop mantido com identificação 2022, sem chamada antiga; endereço, telefone e mapa preservados                                          | Conteúdo, ativação explícita do iframe, `Referer` e alternativa sem JavaScript   |
+| E07 | Workshop mantido com identificação 2022, sem chamada antiga; endereço, telefone e mapa preservados                                          | Mapa automático com título local, workshop por clique e `Referer`                |
 | E08 | Navegação sem os destinos retirados; rodapé CIAAM/USP em todas as páginas, mantendo redes sociais                                           | Menus, links, imagens locais, assinatura institucional e artigos                 |
 | E09 | `blocks: []` permitido somente para Home; demais páginas, grupos e painéis com conteúdo obrigatório                                         | Casos positivos e rejeições de esquema, sem enfraquecer campos obrigatórios      |
 

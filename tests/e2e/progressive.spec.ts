@@ -63,12 +63,21 @@ for (const locale of ['pt', 'en']) {
       '.external-embed[data-embed*="youtube-nocookie.com"]',
     );
     await expect(embed.getByRole('button')).toBeVisible();
-    await expect(page.locator('iframe')).toHaveCount(0);
-    expect(external).toEqual([]);
-    await embed.getByRole('button').click();
-    await expect(page.locator('iframe')).toHaveCount(1);
-    await expect.poll(() => external.length).toBe(1);
+    await expect(embed.locator('iframe')).toHaveCount(0);
     expect(external).toEqual([
+      {
+        url: expect.stringMatching(
+          /^https:\/\/www\.google\.com\/maps\/embed\?pb=/,
+        ),
+        referer: undefined,
+      },
+    ]);
+    const mapRequest = external[0];
+    await embed.getByRole('button').click();
+    await expect(page.locator('iframe')).toHaveCount(2);
+    await expect.poll(() => external.length).toBe(2);
+    expect(external).toEqual([
+      mapRequest,
       {
         url: 'https://www.youtube-nocookie.com/embed/F5WwcP-bYEA',
         referer: 'http://127.0.0.1:4321/',
@@ -86,16 +95,6 @@ for (const locale of ['pt', 'en']) {
       'href',
       'https://youtu.be/F5WwcP-bYEA',
     );
-    const map = page.locator(
-      '.external-embed[data-embed*="www.google.com/maps"]',
-    );
-    await map.getByRole('button').click();
-    await expect(map.locator('iframe')).toHaveAttribute(
-      'referrerpolicy',
-      'no-referrer',
-    );
-    await expect.poll(() => external.length).toBe(2);
-    expect(external[1].referer).toBeUndefined();
   });
 }
 

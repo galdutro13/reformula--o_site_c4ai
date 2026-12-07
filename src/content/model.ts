@@ -13,6 +13,7 @@ export type Block =
       width: number | null;
       height: number | null;
     }
+  | { type: 'locationMap'; url: string; label: string }
   | { type: 'embed'; url: string; label: string }
   | { type: 'details'; id: string; label: string; children: Block[] }
   | {
@@ -55,6 +56,15 @@ export const blockSchema: z.ZodType<Block> = z.lazy(() =>
       alt: z.string(),
       width: z.number().positive().nullable(),
       height: z.number().positive().nullable(),
+    }),
+    z.object({
+      type: z.literal('locationMap'),
+      url: z
+        .url()
+        .refine((value) =>
+          value.startsWith('https://www.google.com/maps/embed?'),
+        ),
+      label: z.string().min(1),
     }),
     z.object({
       type: z.literal('embed'),

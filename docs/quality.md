@@ -274,3 +274,5 @@ A pedido do mantenedor, as verificações de URLs de equipe em NLP2, ProIndL e K
 Por solicitação do mantenedor, os testes exigem cabeçalhos sem o total e verificam a ausência do aviso de rolagem nos dois idiomas. Preservam a comparação integral dos nomes. Cobrem o limite de dez e onze pessoas, a extração para busca, o agrupamento da HarpIA, o foco, a chegada ao último nome, a saída por Tab e a altura na impressão.
 
 O teste das equipes longas passa a exigir rolagem vertical permanente (`overflow-y: scroll`) e espaço reservado para a barra no Chromium. A aparência em repouso também exige conferência visual, pois a reserva de espaço por si só não garante a exibição do indicador. Sistemas com barras sobrepostas podem controlar a visibilidade da barra nativa.
+
+Em Sobre/About, a partir de 07/12/2026, o teste exige a requisição inicial do mapa sem clique, rolagem ou `Referer`, em PT/EN com e sem JavaScript. O bloqueio de rede externa permite conferir o endereço e o título do mapa (“Onde estamos” / “Our location”) em substituição ao link externo mesmo quando o mapa falha. Vídeo e agenda continuam sujeitos aos testes de carregamento por clique.
