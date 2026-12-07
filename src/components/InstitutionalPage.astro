@@ -6,6 +6,7 @@ import Media from './Media.astro';
 import AboutActivities from './AboutActivities.astro';
 import AboutOverview from './AboutOverview.astro';
 import AboutLeadership from './AboutLeadership.astro';
+import AboutOutreachContact from './AboutOutreachContact.astro';
 import { aboutIntroContent } from '../content/about-intro';
 import { getPage } from '../content/editorial';
 import { pagePath, type PageId } from '../i18n/routes';
@@ -99,6 +100,7 @@ const about = pageId === 'about';
       {pageId !== 'research' && (
         <Content blocks={entry.blocks} locale={locale} />
       )}
+      {about && <AboutOutreachContact locale={locale} />}
       {entry.heroImages.length > 1 && (
         <div
           class="source-gallery"

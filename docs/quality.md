@@ -275,4 +275,10 @@ Por solicitação do mantenedor, os testes exigem cabeçalhos sem o total e veri
 
 O teste das equipes longas passa a exigir rolagem vertical permanente (`overflow-y: scroll`) e espaço reservado para a barra no Chromium. A aparência em repouso também exige conferência visual, pois a reserva de espaço por si só não garante a exibição do indicador. Sistemas com barras sobrepostas podem controlar a visibilidade da barra nativa.
 
-Em Sobre/About, a partir de 07/12/2026, o teste exige a requisição inicial do mapa sem clique, rolagem ou `Referer`, em PT/EN com e sem JavaScript. O bloqueio de rede externa permite conferir o endereço e o título do mapa (“Onde estamos” / “Our location”) em substituição ao link externo mesmo quando o mapa falha. Vídeo e agenda continuam sujeitos aos testes de carregamento por clique.
+Em Sobre/About, a partir de 07/12/2026, o teste exige a requisição inicial do mapa sem clique, rolagem ou `Referer`, em PT/EN com e sem JavaScript. O teste bloqueia a rede externa e confere o endereço institucional, o destino da requisição e o título acessível do iframe mesmo quando o provedor está indisponível. A agenda continua com carregamento por clique. Por solicitação do mantenedor, os testes de Sobre/About verificam a ausência do bloco do workshop de 2022 e exigem que somente o mapa inicie uma requisição externa.
+
+## Verificação das seções finais de Sobre/About — 07/12/2026
+
+Os textos e rótulos esperados de Difusão, Contato e Privacidade acompanham a redação dos mockups. As verificações passam a identificar o nome e a afiliação do coordenador no cartão, o endereço em linhas e a legenda do campus com um único link de rota. A expectativa anterior de mapa sem links correspondia ao desenho substituído. A suíte continua exigindo o mesmo local no Google Maps, um único iframe, requisição inicial sem `Referer` e ausência do workshop.
+
+Os testes verificam nos dois idiomas o H2 de Difusão e Contato em relação a Liderança, a ausência de filete, a ordem das três seções, a mudança de duas colunas para uma, os destinos de e-mail e telefone, os alvos de pelo menos 44 px e a navegação por teclado ao perfil. Os cenários fazem parte dos quatro projetos de desktop/celular, com e sem JavaScript. Não houve alteração de limites, exclusões ou regras da suíte.

@@ -50,7 +50,7 @@ O escopo aprovado reúne a reunião de 29/09, o email de Fábio Cozman de 30/09 
 | E04 | Home com dois cartões responsivos, frase aprovada e sem destaque de diversidade; Sobre com apresentação revisada e destaques YouTube/Flickr | Textos, imagens, grid e navegação nos quatro projetos Chromium                   |
 | E05 | Sobre com seis integrantes na ordem aprovada, sem os blocos textuais dos cinco comitês; duas fotografias preservadas                        | Pessoas, descrições, links, ordem, imagens e textos alternativos                 |
 | E06 | Sobre sem Diversidade e Inclusão e Impacto & Parceiros; Difusão com Fernando Osório; somente `c4ai@usp.br` como email                       | Ausências restritas aos locais aprovados e conteúdo preservado das outras seções |
-| E07 | Workshop mantido com identificação 2022, sem chamada antiga; endereço, telefone e mapa preservados                                          | Mapa automático com título local, workshop por clique e `Referer`                |
+| E07 | Seção do workshop de 2022 removida de Sobre/About; endereço, telefone e mapa preservados                                                    | Mapa automático com legenda do campus e rota, ausência do vídeo e `Referer`      |
 | E08 | Navegação sem os destinos retirados; rodapé CIAAM/USP em todas as páginas, mantendo redes sociais                                           | Menus, links, imagens locais, assinatura institucional e artigos                 |
 | E09 | `blocks: []` permitido somente para Home; demais páginas, grupos e painéis com conteúdo obrigatório                                         | Casos positivos e rejeições de esquema, sem enfraquecer campos obrigatórios      |
 
@@ -255,3 +255,11 @@ Em PT/EN, os painéis Equipe/Team de NLP2, ProIndL, KEML, AI Health e AgriBio ex
 O cabeçalho exibe apenas Equipe ou Team. A contagem serve exclusivamente para ativar a rolagem. Na HarpIA, contar as nove pessoas citadas nas quatro funções e manter o link para os créditos. Até dez integrantes, usar altura automática. Acima de dez, restringir apenas a lista a dez linhas de texto ou metade da altura visível da tela, o que for menor. Omitir o aviso de rolagem em PT/EN, identificar a região pelo projeto e permitir foco e rolagem nativos. Na impressão, os painéis abertos exibem todos os nomes.
 
 Nos painéis abertos com mais de dez pessoas, manter a barra vertical visível em repouso, com trilho e indicador contrastantes. Respeitar as cores forçadas do sistema e a impressão integral.
+
+## Difusão, contato e privacidade em Sobre/About — 07/12/2026
+
+A implementação segue os [mockups bilíngues ajustados no Figma](https://www.figma.com/design/GPv8QFJSCK8FgLxwaFvJqb?node-id=7-38). Difusão e Contato usam o H2 de Liderança, com 1 rem de espaço inferior e sem filete. No desktop, a descrição de difusão acompanha o cartão compacto do coordenador, e os dados de contato ficam à esquerda do mapa. As duas grades passam a uma coluna até 900 px. O bloco de privacidade fecha a sequência com título próprio e link para a equipe.
+
+As âncoras do menu e da sede continuam sendo `#difusao` / `#outreach` e `#contato` / `#contact`. O aviso pode ser acessado por `#privacidade` / `#privacy`. O cartão usa o retrato e a identificação de Fernando Osório em Liderança e aponta para `#leadership-fernando-osorio`. Os três contatos por e-mail usam `c4ai@usp.br`; o telefone usa `tel:+551126481695`. A figura mantém o iframe interativo do Google Maps, com carregamento inicial e política `no-referrer`. Sua legenda identifica o campus Butantã e oferece a rota para o endereço do C4AI mesmo se o provedor do mapa estiver indisponível.
+
+Os seis ícones lineares são exportações dos componentes do Figma baseados em Feather v4.29.2. A [licença dos ícones](../public/media/about-icons-LICENSE.txt) acompanha os arquivos distribuídos pelo site.

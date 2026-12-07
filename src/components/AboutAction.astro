@@ -1,0 +1,23 @@
+---
+import { withBase } from '../i18n/routes';
+
+interface Props {
+  href: string;
+  icon?: 'arrow-right' | 'directions';
+}
+const { href, icon } = Astro.props;
+---
+
+<a class="about-action" href={href}>
+  <span>
+    <slot />
+  </span>
+  {icon && (
+    <img
+      src={withBase(`/media/about-${icon}.svg`)}
+      alt=""
+      width="18"
+      height="18"
+    />
+  )}
+</a>

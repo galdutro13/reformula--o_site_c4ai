@@ -308,7 +308,6 @@ for (const locale of ['pt', 'en'] as const) {
 
   test(`${locale}: Sobre preserva seis lideranças, fotografias, Difusão e contato`, async ({
     page,
-    javaScriptEnabled,
   }) => {
     const required = aboutUpdate[locale];
     const mapRequest = page.waitForRequest((request) =>
@@ -360,10 +359,16 @@ for (const locale of ['pt', 'en'] as const) {
     for (const src of ['/media/8b64dc5090e1.jpg', '/media/42ddc70db70c.jpg'])
       await expect(page.locator(`main img[src="${src}"]`)).toHaveCount(1);
     const outreach = page.locator(`#${required.outreach}`);
-    await expect(outreach).toContainText('Fernando Osório, USP');
-    await expect(outreach).toContainText(
-      pt ? 'Educação e Disseminação' : 'Education and Dissemination',
-    );
+    await expect(
+      outreach.getByRole('heading', { name: 'Fernando Osório' }),
+    ).toBeVisible();
+    await expect(outreach).toContainText(required.affiliation);
+    await expect(
+      outreach.getByRole('heading', {
+        level: 3,
+        name: required.education,
+      }),
+    ).toBeVisible();
     const mailLinks = page.locator('main a[href^="mailto:"]');
     expect(await mailLinks.count()).toBeGreaterThan(0);
     for (const link of await mailLinks.all())
@@ -373,18 +378,22 @@ for (const locale of ['pt', 'en'] as const) {
     );
     const contact = page.locator(`#${required.contact}`);
     await expect(contact).toContainText(
-      'Av. Profº Lúcio Martins Rodrigues, 370 – Butantã – São Paulo – SP',
+      'Av. Prof. Lúcio Martins Rodrigues, 370',
     );
-    await expect(contact).toContainText('CEP: 05508-020');
+    await expect(contact).toContainText(
+      pt
+        ? 'Butantã, São Paulo – SP · CEP 05508-020'
+        : 'Butantã, São Paulo – SP, 05508-020, Brazil',
+    );
     await expect(contact).toContainText('+55 11 2648-1695');
-    const workshop = page.locator(
-      '.external-embed[data-embed*="youtube-nocookie.com"]',
-    );
-    await expect(workshop).toContainText(required.workshop);
-    await expect(workshop.getByRole('link')).toHaveAttribute(
-      'href',
-      'https://youtu.be/F5WwcP-bYEA',
-    );
+    await expect(
+      page.getByText(required.workshop, { exact: false }),
+    ).toHaveCount(0);
+    await expect(
+      page.locator(
+        '[href*="F5WwcP-bYEA"], [data-embed*="F5WwcP-bYEA"], iframe[src*="F5WwcP-bYEA"]',
+      ),
+    ).toHaveCount(0);
     await expect(page.locator('main')).not.toContainText(
       /Assista o vídeo do Workshop!|See the Workshop video!/,
     );
@@ -399,25 +408,26 @@ for (const locale of ['pt', 'en'] as const) {
     await expect(frame).toHaveAttribute('src', request.url());
     await expect(frame).toHaveAttribute('referrerpolicy', 'no-referrer');
     await expect(frame).toHaveAttribute('loading', 'eager');
-    const map = page
-      .locator('.external-embed')
-      .filter({ has: page.locator('iframe') });
-    await expect(
-      map.getByRole('heading', {
-        level: 3,
-        name: pt ? 'Onde estamos' : 'Our location',
-        exact: true,
-      }),
-    ).toBeVisible();
-    await expect(map.locator('a')).toHaveCount(0);
+    const map = contact.getByRole('figure');
+    await expect(map.locator('iframe')).toHaveCount(1);
+    await expect(map.locator('figcaption')).toContainText(required.campus);
+    const route = map.getByRole('link', {
+      name: required.directions,
+      exact: true,
+    });
+    const destination = new URL((await route.getAttribute('href'))!);
+    expect(destination.origin + destination.pathname).toBe(
+      'https://www.google.com/maps/dir/',
+    );
+    expect(destination.searchParams.get('destination')).toBe(
+      'Centro de Inteligência Artificial C4AI, Av. Prof. Lúcio Martins Rodrigues, 370, São Paulo, SP, Brasil',
+    );
+    await expect(map.getByRole('link')).toHaveCount(1);
     await expect(map.locator('button')).toHaveCount(0);
     await expect(frame).toHaveAttribute(
       'src',
       /google\.com\/maps\/embed\?pb=.*Center%20for%20Artificial%20Intelligence/,
     );
-    if (!javaScriptEnabled) {
-      await expect(workshop.getByRole('button')).toBeHidden();
-    }
     const promos = page.locator('#Overlappable');
     await expect(promos.getByRole('heading', { level: 2 })).toHaveCount(1);
     await expect(promos.getByRole('heading', { level: 3 })).toHaveCount(2);

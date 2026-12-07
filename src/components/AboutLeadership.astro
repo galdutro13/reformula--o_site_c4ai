@@ -16,7 +16,9 @@ const copy = aboutLeadershipContent[locale];
   aria-labelledby="about-leadership-title"
 >
   <header class="leadership-intro">
-    <h2 id="about-leadership-title">{copy.title}</h2>
+    <h2 class="about-section-title" id="about-leadership-title">
+      {copy.title}
+    </h2>
     <p>{copy.introduction}</p>
   </header>
   {copy.groups.map((group) => (

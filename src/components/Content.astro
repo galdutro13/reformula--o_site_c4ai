@@ -75,7 +75,12 @@ const rendered = resolved.flat();
       </details>
     )}
     {block.type === 'locationMap' && (
-      <LocationMap url={block.url} label={block.label} locale={locale} />
+      <div class="external-embed">
+        <h3>{block.label}</h3>
+        <div class="embed-slot">
+          <LocationMap url={block.url} locale={locale} />
+        </div>
+      </div>
     )}
     {block.type === 'embed' && (
       <Embed url={block.url} label={block.label} locale={locale} />

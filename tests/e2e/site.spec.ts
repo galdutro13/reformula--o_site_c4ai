@@ -24,6 +24,7 @@ import './home-hero';
 import './about-intro';
 import './about-overview';
 import './about-leadership';
+import './about-outreach-contact';
 import './access-entry';
 import { openMobileHeader } from './header';
 const origin = 'http://127.0.0.1:4321';
