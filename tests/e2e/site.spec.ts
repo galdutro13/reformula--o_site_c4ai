@@ -28,7 +28,7 @@ import './about-leadership';
 import './about-outreach-contact';
 import './access-entry';
 import './sticky-header';
-import { openMobileHeader } from './header';
+import { assertSharedHeader, openMobileHeader } from './header';
 const origin = 'http://127.0.0.1:4321';
 const compact = (value: string) => value.replace(/\s/g, '');
 test.beforeEach(async ({ page }) => {
@@ -337,6 +337,7 @@ test('links, âncoras, imagens e arquivos locais de todos os HTML compilados', a
   for (const file of files) {
     const path = `/${file.replace(/(^|\/)index\.html$/, '$1')}`;
     await page.goto(path);
+    await assertSharedHeader(page);
     const ids = await page
       .locator('[id]')
       .evaluateAll((es) => es.map((e) => e.id));

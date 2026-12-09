@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import process from 'node:process';
+import { tabToLink } from './header';
 import { globalHeader } from './requirements';
 
 const articles = {
@@ -32,13 +32,6 @@ async function checkScrollPositions(page: Page) {
   }
 }
 
-// Com a configuração padrão do WebKit no macOS, Option+Tab inclui os links.
-function tabToLink(browserName: string) {
-  return browserName === 'webkit' && process.platform === 'darwin'
-    ? 'Alt+Tab'
-    : 'Tab';
-}
-
 async function checkSkipLink(page: Page, nextControl: string) {
   const skip = page.locator('.skip-link');
   await skip.focus();
@@ -67,7 +60,12 @@ for (const locale of ['pt', 'en'] as const) {
     await page.setViewportSize({ width: mobile ? 1240 : 1241, height: 800 });
     for (const path of [articles[locale], about.firstHref]) {
       await page.goto(path);
-      if (path === articles[locale]) await checkSkipLink(page, nextControl);
+      if (path === articles[locale]) {
+        expect((await page.locator('.site-header').boundingBox())!.height).toBe(
+          mobile ? 64 : 112,
+        );
+        await checkSkipLink(page, nextControl);
+      }
       await checkScrollPositions(page);
       const menuToggle = page.locator('.mobile-navigation > summary');
       if (mobile) await menuToggle.click();

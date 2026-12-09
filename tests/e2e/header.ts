@@ -1,5 +1,27 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
+import process from 'node:process';
 import { globalHeader } from './requirements';
+
+// Com a configuração padrão do WebKit no macOS, Option+Tab inclui os links.
+export function tabToLink(browserName: string) {
+  return browserName === 'webkit' && process.platform === 'darwin'
+    ? 'Alt+Tab'
+    : 'Tab';
+}
+
+export async function assertSharedHeader(page: Page) {
+  const header = page.getByRole('banner');
+  await expect(header).toHaveCount(1);
+  await expect(header).toHaveCSS('position', 'sticky');
+  const desktop = page.viewportSize()!.width >= 1241;
+  const notice = header.locator('.desktop-language .translation-missing');
+  const height = (await header.boundingBox())!.height;
+  if (desktop && (await notice.count())) {
+    expect(height, page.url()).toBeGreaterThanOrEqual(112);
+  } else {
+    expect(height, page.url()).toBe(desktop ? 72 : 64);
+  }
+}
 
 export async function openMobileHeader(page: Page) {
   // Após trocar de idioma, a URL pode mudar antes de o CSS terminar de carregar.
@@ -57,28 +79,25 @@ async function assertHeaderDimensions(header: Locator, desktop: boolean) {
       logo: box(logo),
       menu: box(menu),
       language: box(language),
-      mainGap: Number.parseFloat(
-        getComputedStyle(el.querySelector('.desktop-navigation .main-menu')!)
-          .columnGap,
-      ),
-      languagePadding: Number.parseFloat(
-        getComputedStyle(language).paddingLeft,
-      ),
+      inner: box(el.querySelector('.header-main')!),
+      nav: box(el.querySelector('.desktop-navigation')!),
+      viewport: document.documentElement.clientWidth,
     };
   });
+  expect(geometry.header.height).toBe(desktop ? 72 : 64);
+  expect(geometry.logo.width).toBe(desktop ? 144 : 128);
+  expect(geometry.inner.width).toBe(
+    Math.min(1216, geometry.viewport - (geometry.viewport <= 600 ? 32 : 48)),
+  );
+  expect(geometry.logo.x).toBe(geometry.inner.x);
   if (desktop) {
-    expect(geometry.header.height).toBeGreaterThanOrEqual(96);
-    expect(geometry.header.height).toBeLessThanOrEqual(104);
-    expect(geometry.logo.width).toBe(181);
-    expect(geometry.logo.height).toBe(72);
-    expect(geometry.mainGap).toBeGreaterThanOrEqual(20);
-    expect(geometry.mainGap).toBeLessThanOrEqual(24);
-    expect(geometry.languagePadding).toBeGreaterThanOrEqual(24);
-    expect(geometry.languagePadding).toBeLessThanOrEqual(32);
+    const center = geometry.nav.x + geometry.nav.width / 2;
+    expect(Math.abs(center - geometry.viewport / 2)).toBeLessThanOrEqual(1);
+    expect(geometry.language.right).toBe(geometry.inner.right);
   } else {
-    expect(geometry.header.height).toBeGreaterThanOrEqual(72);
-    expect(geometry.header.height).toBeLessThanOrEqual(80);
-    expect(geometry.logo.width).toBe(160);
+    const icon = header.locator('.mobile-menu-button img:visible');
+    await expect(icon).toHaveCSS('width', '16px');
+    await expect(icon).toHaveCSS('height', '16px');
     expect(geometry.menu.x).toBeGreaterThan(geometry.logo.right);
     expect(
       Math.abs(
@@ -317,12 +336,28 @@ for (const locale of ['pt', 'en'] as const) {
       await expect(languages).toHaveCount(1);
       await expect(languages).toBeVisible();
       await expect(languages.getByRole('link')).toHaveCount(2);
-      await expect(
-        languages.getByRole('link', {
-          name: required.currentLanguage,
-          exact: true,
-        }),
-      ).toHaveAttribute('aria-current', 'page');
+      const current = languages.getByRole('link', {
+        name: required.currentLanguage,
+        exact: true,
+      });
+      const alternate = languages.getByRole('link', {
+        name: required.otherLanguage,
+        exact: true,
+      });
+      await expect(current).toHaveAttribute('aria-current', 'page');
+      await expect(current).toHaveCSS('font-size', '14px');
+      await expect(current).toHaveCSS('font-weight', '600');
+      await expect(current).toHaveCSS('text-decoration-line', 'none');
+      await expect(alternate).toHaveCSS('font-weight', '400');
+      const chip = current.locator('span');
+      await expect(chip).toHaveCSS('background-color', 'rgb(237, 243, 243)');
+      await expect(chip).toHaveCSS('border-radius', '4px');
+      await expect(chip).toHaveCSS('padding-inline', '10px');
+      expect((await chip.boundingBox())!.height).toBe(30);
+      for (const link of [current, alternate]) {
+        await link.focus();
+        await expect(link).toHaveCSS('outline-style', 'solid');
+      }
       await assertTouchTargets(header);
       if (!desktop) {
         await expect(
@@ -417,6 +452,9 @@ for (const locale of ['pt', 'en'] as const) {
       await expect(current).toHaveCount(1);
       await expect(current).toHaveAttribute('href', scenario.href);
       await expect(current).toHaveAttribute('aria-current', scenario.current);
+      await expect(current).toHaveCSS('font-size', '16px');
+      await expect(current).toHaveCSS('font-weight', '700');
+      await expect(current).toHaveCSS('text-decoration-thickness', '2px');
     }
     await page.goto('/404.html');
     const navigation = await visibleMainNavigation(page, 'pt');
@@ -427,7 +465,9 @@ for (const locale of ['pt', 'en'] as const) {
 
   test(`${locale}: navegação principal oferece foco visível, hover e retorno nativo à Home`, async ({
     page,
+    browserName,
   }) => {
+    const tab = tabToLink(browserName);
     await page.goto(required.path);
     const navigation = await visibleMainNavigation(page, locale);
     const research = navigation.getByRole('link', {
@@ -438,12 +478,12 @@ for (const locale of ['pt', 'en'] as const) {
       (el) => getComputedStyle(el).backgroundColor,
     );
     await research.focus();
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press(tab);
+    await page.keyboard.press(`Shift+${tab}`);
     await expect(research).toBeFocused();
     await expect(research).toHaveCSS('outline-style', 'solid');
     await expect(research).not.toHaveCSS('outline-width', '0px');
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
     await research.hover();
     await expect(research).not.toHaveCSS('background-color', background);
     await research.focus();
@@ -591,7 +631,9 @@ for (const locale of ['pt', 'en'] as const) {
   test(`${locale}: C11 fecha após saída conjunta de ponteiro e foco`, async ({
     page,
     javaScriptEnabled,
+    browserName,
   }) => {
+    const tab = tabToLink(browserName);
     await page.setViewportSize({ width: 1440, height: 900 });
     if (javaScriptEnabled) {
       await page.clock.install();
@@ -609,7 +651,7 @@ for (const locale of ['pt', 'en'] as const) {
       if (!javaScriptEnabled) {
         await summary.press('Enter');
         await links.last().focus();
-        await page.keyboard.press('Tab');
+        await page.keyboard.press(tab);
         await expect(panel).toHaveAttribute('open', '');
         await summary.press('Space');
         continue;
@@ -619,12 +661,12 @@ for (const locale of ['pt', 'en'] as const) {
       await page.mouse.move(0, 0);
       await page.clock.runFor(200);
       await expect(panel).toHaveAttribute('open', '');
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(tab);
       await page.clock.runFor(200);
       await expect(links.nth(1)).toBeFocused();
       await expect(panel).toHaveAttribute('open', '');
       await links.last().focus();
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(tab);
       const nextFocus = await page.evaluateHandle(() => document.activeElement);
       await page.clock.runFor(200);
       await expect(panel).not.toHaveAttribute('open');
@@ -637,18 +679,18 @@ for (const locale of ['pt', 'en'] as const) {
       await summary.hover();
       await links.first().focus();
       await page.mouse.move(0, 0);
-      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press(`Shift+${tab}`);
       await page.clock.runFor(200);
       await expect(summary).toBeFocused();
       await expect(panel).toHaveAttribute('open', '');
-      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press(`Shift+${tab}`);
       await page.clock.runFor(200);
       await expect(panel).not.toHaveAttribute('open');
 
       // O ponteiro mantém aberto após o foco sair; reentrada cancela fechamento.
       await summary.hover();
       await links.last().focus();
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(tab);
       await page.clock.runFor(200);
       await expect(panel).toHaveAttribute('open', '');
       await page.mouse.move(0, 0);

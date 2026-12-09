@@ -292,3 +292,7 @@ A retirada dos contatos dos projetos anteriores substitui as expectativas de e-m
 O cenário dos cards históricos verifica os títulos e líderes de cada projeto em português e inglês e a separação entre descrição, divisor, rótulo e nomes. A expectativa de layout acompanha a grade solicitada pelo mantenedor, com duas colunas acima de 700 px, a KEML à esquerda na última linha e uma coluna em telas menores. O cenário roda em computador e celular, com e sem JavaScript. As referências editoriais são independentes dos registros usados para gerar o site.
 
 A referência do parágrafo completo de OceanML em português adota a grafia “aprendizado” do mockup, corrigindo a hifenização “aprendiza-do” da migração. O teste continua exigindo o parágrafo integral.
+
+## Redesign do cabeçalho — 09/12/2026
+
+As medidas de C01, C02 e C04 passam a seguir a revisão aprovada no Figma. Os testes medem a barra de 72/64 px, a largura proporcional do logo de 144/128 px e o centro da navegação em relação à janela, com tolerância de 1 px. Nos dois idiomas, verificam também a diferença entre o traço da página atual e o fundo de 30 px do idioma selecionado, o peso da fonte e o contorno de foco. A varredura dos HTML compilados verifica a barra compartilhada em cada rota, incluindo a 404 e os artigos com aviso de tradução. Continuam valendo as verificações de área clicável, distâncias ópticas, navegação por teclado, âncoras e rolagem.

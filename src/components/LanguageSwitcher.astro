@@ -20,7 +20,7 @@ const missing = !translations[locale === 'pt' ? 'en' : 'pt'];
         hreflang={lang === 'pt' ? 'pt-BR' : 'en'}
         aria-current={locale === lang ? 'page' : undefined}
       >
-        {lang === 'pt' ? 'Português' : 'English'}
+        <span>{lang === 'pt' ? 'Português' : 'English'}</span>
       </a>
     ))}
   {missing && (
