@@ -149,6 +149,8 @@ Verificar duas colunas em desktop, empilhamento até 800 px na ordem título →
 
 ## Contrato do cabeçalho compartilhado — 14/10/2026
 
+O requisito C16 cobre a permanência do cabeçalho no topo durante a rolagem. Os testes em `tests/e2e/sticky-header.ts` percorrem Sobre/About e artigos com aviso de tradução, exercitam o atalho para o conteúdo, os fragmentos e os controles do menu a 1240 e 1241 px. Em paisagem, verificam a rolagem das opções e o acesso ao controle de fechar. A suíte exerce a navegação com e sem JavaScript.
+
 Este trecho registra a primeira implementação; a revisão posterior descrita em “Revisão das interações do cabeçalho” define o comportamento vigente dos acionadores e a permissão limitada do módulo global. Suas evidências históricas permanecem intactas.
 
 A reorganização autorizada substitui a expectativa portuguesa “Home” por “Início” e a faixa separada de idiomas por três regiões alinhadas em desktop, com idiomas dentro do menu responsivo. Os destinos e as funções anteriores permanecem. O [registro editorial](reformulation/2026-10-14-header/editorial.md) justifica essas alterações; o contrato independente deve exigir `aria-current="page"` nas páginas correspondentes e `aria-current="location"` em Notícias/News para artigos e paginações, preservando a indicação de idioma e as mensagens de tradução ausente.

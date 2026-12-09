@@ -33,7 +33,7 @@
 }
 
 html {
-  scroll-padding-top: 2rem;
+  scroll-padding-top: calc(var(--header-scroll-offset) + 0.5rem);
 }
 
 body {
@@ -112,12 +112,13 @@ p {
   outline-offset: 4px;
 }
 
-[hidden] {
-  display: none !important;
+/* O foco do destino do atalho aparece dentro da área de conteúdo. */
+#main:focus-visible {
+  outline-offset: -3px;
 }
 
-:target {
-  scroll-margin-top: 2rem;
+[hidden] {
+  display: none !important;
 }
 
 .container {
