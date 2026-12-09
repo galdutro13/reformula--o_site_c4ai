@@ -1,0 +1,23 @@
+---
+import Content from './Content.astro';
+import type { DetailsBlock } from '../content/model';
+import type { Locale } from '../i18n/ui';
+
+interface Props {
+  panel: DetailsBlock;
+  locale: Locale;
+  headingOffset?: 0 | 1 | 2;
+}
+const { panel, locale, headingOffset } = Astro.props;
+---
+
+<details class="content-panel" id={panel.id || undefined}>
+  <summary>{panel.label}</summary>
+  <div class="panel-body">
+    <Content
+      blocks={panel.children}
+      locale={locale}
+      headingOffset={headingOffset}
+    />
+  </div>
+</details>

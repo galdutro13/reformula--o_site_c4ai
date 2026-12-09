@@ -267,3 +267,11 @@ Os seis ícones lineares são exportações dos componentes do Figma baseados em
 ## Terminologia de PLN em português
 
 Usar “processamento de língua natural”, “modelos de língua”, “grandes modelos de língua” e “língua falada” na redação editorial, inclusive nos metadados. Preservar a grafia dos nomes oficiais e das citações, além de expressões com sentido próprio como “linguagem neutra”.
+
+Em Pesquisas/Research, os registros de OceanML, MClimate, AI Health, AgriBio e KEML apresentam os dados de pesquisa sem blocos de contato. A regra se aplica à seção de projetos anteriores nos dois idiomas.
+
+## Cards de projetos anteriores — 09/12/2026
+
+Os cinco projetos usam a grade de duas colunas da página de pesquisa. OceanML e MClimate ocupam a primeira linha, AI Health e AgriBio a segunda, e KEML inicia a terceira. Os cartões de cada par alinham a borda inferior, o divisor e a liderança pela altura do conteúdo. Até 700 px, passam a uma coluna na mesma ordem de leitura.
+
+Cada card apresenta a sigla, o nome completo e a descrição. Uma linha de 1 px com 16 px de espaço acima e abaixo separa a descrição do rótulo Liderança/Leadership. Os nomes aparecem 4 px abaixo do rótulo. Os painéis nativos de equipe e recursos, quando presentes, ficam depois da liderança. O peso seminegrito da Nunito Sans é servido localmente, sob a mesma licença dos demais pesos. [Mockups no Figma](https://www.figma.com/design/sB1so7cSwyUMywYZeDuFxD?node-id=2-25)

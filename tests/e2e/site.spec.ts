@@ -16,6 +16,7 @@ import articleRequirements from './article-requirements.json' with { type: 'json
 import newsOrder from './news-order.json' with { type: 'json' };
 import { assertSharedEditorial } from './editorial-update';
 import './research-index';
+import './previous-projects';
 import './harpia';
 import './language-projects';
 import './governance-projects';

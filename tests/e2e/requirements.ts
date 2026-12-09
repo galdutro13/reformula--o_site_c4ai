@@ -3,6 +3,64 @@
 import articleRequirements from './article-requirements.json' with { type: 'json' };
 import teamNames from './team-requirements.json' with { type: 'json' };
 
+export const previousProjects = [
+  {
+    acronym: 'OceanML',
+    pt: [
+      'Aprendizado de Máquina Baseado em Oceanografia',
+      'Eduardo Tannuri e Zhao Liang',
+    ],
+    en: [
+      'Oceanography-based Machine Learning',
+      'Eduardo Tannuri and Zhao Liang',
+    ],
+  },
+  {
+    acronym: 'MClimate',
+    pt: [
+      'Tomada de Decisões Multicritério sobre o Clima',
+      'Alexandre Delbem e Antonio Saraiva',
+    ],
+    en: [
+      'Multicriteria Decision-Making on Climate',
+      'Alexandre Delbem and Antonio Saraiva',
+    ],
+  },
+  {
+    acronym: 'AI Health',
+    pt: [
+      'Aprendizado de Máquina para Diagnóstico e Reabilitação',
+      'José Krieger e Zhao Liang',
+    ],
+    en: [
+      'Machine Learning for Diagnosis and Rehabilitation',
+      'José Krieger and Zhao Liang',
+    ],
+  },
+  {
+    acronym: 'AgriBio',
+    pt: [
+      'Tomada de Decisão Causal Multicritério em Redes de Produção Alimentar',
+      'Alexandre Delbem e Antonio Saraiva',
+    ],
+    en: [
+      'Causal Multicriteria Decision Making in Food Production Networks',
+      'Alexandre Delbem and Antonio Saraiva',
+    ],
+  },
+  {
+    acronym: 'KEML',
+    pt: [
+      'Aprendizado de Máquinas com Conhecimento Aprimorado',
+      'Sarajane Peres e Fabio Cozman',
+    ],
+    en: [
+      'Knowledge Enhanced Machine Learning',
+      'Sarajane Peres and Fabio Cozman',
+    ],
+  },
+] as const;
+
 export const researchTeams = [
   {
     project: 'NLP2',

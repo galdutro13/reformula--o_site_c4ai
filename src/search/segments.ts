@@ -19,6 +19,14 @@ export async function searchSegments(
   const segments = await Promise.all(
     blocks.map(async (block): Promise<SearchSegment[]> => {
       switch (block.type) {
+        case 'previousProject':
+          return [
+            { format: 'text', value: block.acronym },
+            { format: 'text', value: block.title },
+            { format: 'text', value: block.description },
+            { format: 'text', value: block.leadership },
+            ...(await searchSegments(block.panels, resolveChallenge)),
+          ];
         case 'team':
           return teams[block.project].map(({ names }) => ({
             format: 'text',

@@ -284,3 +284,9 @@ Os textos e rótulos esperados de Difusão, Contato e Privacidade acompanham a r
 Os testes verificam nos dois idiomas o H2 de Difusão e Contato em relação a Liderança, a ausência de filete, a ordem das três seções, a mudança de duas colunas para uma, os destinos de e-mail e telefone, os alvos de pelo menos 44 px e a navegação por teclado ao perfil. Os cenários fazem parte dos quatro projetos de desktop/celular, com e sem JavaScript. Não houve alteração de limites, exclusões ou regras da suíte.
 
 A revisão editorial de PLN atualiza as referências textuais independentes para a terminologia aprovada em português. Os testes continuam comparando os títulos e trechos esperados, inclusive a grafia original dos nomes oficiais.
+
+A retirada dos contatos dos projetos anteriores substitui as expectativas de e-mail e aviso na KEML por verificações de ausência de links de e-mail, endereços, rótulos e avisos em toda a seção histórica. As verificações de equipes, recursos e contatos dos projetos atuais continuam ativas.
+
+O cenário dos cards históricos verifica os títulos e líderes de cada projeto em português e inglês e a separação entre descrição, divisor, rótulo e nomes. A expectativa de layout acompanha a grade solicitada pelo mantenedor, com duas colunas acima de 700 px, a KEML à esquerda na última linha e uma coluna em telas menores. O cenário roda em computador e celular, com e sem JavaScript. As referências editoriais são independentes dos registros usados para gerar o site.
+
+A referência do parágrafo completo de OceanML em português adota a grafia “aprendizado” do mockup, corrigindo a hifenização “aprendiza-do” da migração. O teste continua exigindo o parágrafo integral.

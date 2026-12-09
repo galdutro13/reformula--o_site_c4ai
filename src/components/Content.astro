@@ -1,10 +1,12 @@
 ---
 import { getEntry } from 'astro:content';
 import Content from './Content.astro';
+import ContentPanel from './ContentPanel.astro';
 import Embed from './Embed.astro';
 import LocationMap from './LocationMap.astro';
 import Media from './Media.astro';
 import TeamList from './TeamList.astro';
+import PreviousProjectCard from './PreviousProjectCard.astro';
 import type { Block } from '../content/model';
 import type { Locale } from '../i18n/ui';
 import { contentHtml } from '../i18n/routes';
@@ -27,6 +29,13 @@ const rendered = resolved.flat();
 
 {rendered.map((block) => (
   <>
+    {block.type === 'previousProject' && (
+      <PreviousProjectCard
+        project={block}
+        locale={locale}
+        headingOffset={headingOffset}
+      />
+    )}
     {block.type === 'team' && (
       <TeamList project={block.project} locale={locale} />
     )}
@@ -63,16 +72,11 @@ const rendered = resolved.flat();
       </div>
     )}
     {block.type === 'details' && (
-      <details class="content-panel" id={block.id || undefined}>
-        <summary>{block.label}</summary>
-        <div class="panel-body">
-          <Content
-            blocks={block.children}
-            locale={locale}
-            headingOffset={headingOffset}
-          />
-        </div>
-      </details>
+      <ContentPanel
+        panel={block}
+        locale={locale}
+        headingOffset={headingOffset}
+      />
     )}
     {block.type === 'locationMap' && (
       <div class="external-embed">

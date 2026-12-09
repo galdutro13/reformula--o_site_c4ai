@@ -52,7 +52,7 @@ export async function assertSharedEditorial(page: Page, lang: string) {
   ).toHaveCount(0);
 }
 
-async function assertGridColumns(items: Locator, columns: number) {
+export async function assertGridColumns(items: Locator, columns: number) {
   const boxes = await items.evaluateAll((els) =>
     els.map((el) => {
       const { x, y } = el.getBoundingClientRect();
@@ -256,7 +256,7 @@ for (const locale of ['pt', 'en'] as const) {
     }
   });
 
-  test(`${locale}: KEML preserva equipe, recursos, contatos e painéis no histórico`, async ({
+  test(`${locale}: histórico omite contatos e preserva equipe e recursos da KEML`, async ({
     page,
   }) => {
     await page.goto(pt ? '/pt/pesquisas/' : '/en/research/');
@@ -271,8 +271,11 @@ for (const locale of ['pt', 'en'] as const) {
     );
     await expect(keml).toContainText('Sarajane Peres');
     await expect(keml).toContainText('Fabio Cozman');
-    await expect(keml).toContainText(
-      pt ? 'c4ai-keml@usp.br' : 'c4ai-graphml@usp.br',
+    const history = page.locator('#previous-research');
+    await expect(history.locator('a[href^="mailto:" i]')).toHaveCount(0);
+    await expect(history.getByText(/^(Contato|Contact)$/i)).toHaveCount(0);
+    await expect(history).not.toContainText(
+      /Contato a confirmar|Contact to be confirmed|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i,
     );
     await expect(
       keml.locator('details').last().locator('a').first(),
@@ -280,10 +283,6 @@ for (const locale of ['pt', 'en'] as const) {
       'href',
       pt ? 'https://sites.usp.br/keml' : 'https://sites.usp.br/keml/en/keml-en',
     );
-    if (!pt)
-      await expect(keml).toContainText(
-        'Contact to be confirmed: the source shows an address associated with another group.',
-      );
   });
 
   test(`${locale}: destaques e liderança respeitam colunas e ordem visual`, async ({

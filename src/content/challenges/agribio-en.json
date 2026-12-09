@@ -7,23 +7,13 @@
   "anchor": "AgriBio_B_eng",
   "blocks": [
     {
-      "type": "group",
-      "layout": "section",
-      "children": [
-        {
-          "type": "heading",
-          "level": 2,
-          "text": "AgriBio"
-        },
-        {
-          "type": "heading",
-          "level": 3,
-          "text": "Causal Multicriteria Decision Making in Food Production Networks Leaders: Alexandre Delbem and Antonio Saraiva"
-        },
-        {
-          "type": "html",
-          "html": "<p>This research group is interested in causal multicriteria AI models for decision making under uncertainty within food production networks, in particular as related to food security. The team investigates methods to automatically find and represent the fundamental structures of social, economic and physical subsystems related to food production by creating reliable (causal) models. Many AgriBio investigations are data-driven, using multi-source heterogeneous databases with thousands of variables from the Open Government Partnership (OGP). Advances in representation learning, resilience enhancement of the learned models, and multicriteria decision-making are pursued in that context.</p>"
-        },
+      "type": "previousProject",
+      "id": "AgriBio_B_eng",
+      "acronym": "AgriBio",
+      "title": "Causal Multicriteria Decision Making in Food Production Networks",
+      "description": "This research group is interested in causal multicriteria AI models for decision making under uncertainty within food production networks, in particular as related to food security. The team investigates methods to automatically find and represent the fundamental structures of social, economic and physical subsystems related to food production by creating reliable (causal) models. Many AgriBio investigations are data-driven, using multi-source heterogeneous databases with thousands of variables from the Open Government Partnership (OGP). Advances in representation learning, resilience enhancement of the learned models, and multicriteria decision-making are pursued in that context.",
+      "leadership": "Alexandre Delbem and Antonio Saraiva",
+      "panels": [
         {
           "type": "details",
           "id": "5-c183",
@@ -34,35 +24,8 @@
               "project": "AgriBio"
             }
           ]
-        },
-        {
-          "type": "group",
-          "layout": "row",
-          "children": [
-            {
-              "type": "group",
-              "layout": "column",
-              "children": [
-                {
-                  "type": "html",
-                  "html": "<a href=\"mailto:c4ai-agribio@usp.br\"> Contact</a>"
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "layout": "column",
-              "children": [
-                {
-                  "type": "html",
-                  "html": "<p>c4ai-agribio@usp.br</p>"
-                }
-              ]
-            }
-          ]
         }
-      ],
-      "id": "AgriBio_B_eng"
+      ]
     }
   ]
 }

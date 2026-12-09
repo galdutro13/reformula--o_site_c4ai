@@ -7,23 +7,13 @@
   "anchor": "AgriBio_B_eng",
   "blocks": [
     {
-      "type": "group",
-      "layout": "section",
-      "children": [
-        {
-          "type": "heading",
-          "level": 2,
-          "text": "AgriBio"
-        },
-        {
-          "type": "heading",
-          "level": 3,
-          "text": "Tomada de Decisão Causal Multicritério em Redes de Produção Alimentar Líderes: Alexandre Delbem e Antonio Saraiva"
-        },
-        {
-          "type": "html",
-          "html": "<p>Este grupo de pesquisa está interessado em modelos de IA multicritério causais para tomada de decisões em ambientes de produção de alimentos, especialmente relacionados à segurança alimentar, em meio à incerteza. A equipe investiga métodos\npara encontrar e representar automaticamente as estruturas fundamentais de subsistemas sociais, econômicos e físicos relacionados à produção de alimentos, criando modelos confiáveis (causais). Muitas das investigações em AgriBio são\norientadas por dados, utilizando bancos de dados heterogêneos de várias fontes com milhares de variáveis da Parceria para Governo Aberto (OGP). </p>"
-        },
+      "type": "previousProject",
+      "id": "AgriBio_B_eng",
+      "acronym": "AgriBio",
+      "title": "Tomada de Decisão Causal Multicritério em Redes de Produção Alimentar",
+      "description": "Este grupo de pesquisa está interessado em modelos de IA multicritério causais para tomada de decisões em ambientes de produção de alimentos, especialmente relacionados à segurança alimentar, em meio à incerteza. A equipe investiga métodos para encontrar e representar automaticamente as estruturas fundamentais de subsistemas sociais, econômicos e físicos relacionados à produção de alimentos, criando modelos confiáveis (causais). Muitas das investigações em AgriBio são orientadas por dados, utilizando bancos de dados heterogêneos de várias fontes com milhares de variáveis da Parceria para Governo Aberto (OGP).",
+      "leadership": "Alexandre Delbem e Antonio Saraiva",
+      "panels": [
         {
           "type": "details",
           "id": "16252-c137",
@@ -34,35 +24,8 @@
               "project": "AgriBio"
             }
           ]
-        },
-        {
-          "type": "group",
-          "layout": "row",
-          "children": [
-            {
-              "type": "group",
-              "layout": "column",
-              "children": [
-                {
-                  "type": "html",
-                  "html": "<a href=\"mailto:c4ai-agribio@usp.br\"> Contato</a>"
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "layout": "column",
-              "children": [
-                {
-                  "type": "html",
-                  "html": " c4ai-agribio@usp.br"
-                }
-              ]
-            }
-          ]
         }
-      ],
-      "id": "AgriBio_B_eng"
+      ]
     }
   ]
 }
