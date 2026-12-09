@@ -6,6 +6,7 @@
 @import url('./home-research.css');
 @import url('./research-index.css');
 @import url('./research-project.css');
+@import url('./previous-project.css');
 @import url('./about.css');
 @import url('./about-overview.css');
 @import url('./about-leadership.css');
@@ -22,6 +23,14 @@
 @font-face {
   font-family: 'Nunito Sans';
   font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('./fonts/nunito-sans-600.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
   font-weight: 700;
   font-display: swap;
   src: url('./fonts/nunito-sans-700.ttf') format('truetype');
@@ -32,7 +41,7 @@
 }
 
 html {
-  scroll-padding-top: 2rem;
+  scroll-padding-top: calc(var(--header-scroll-offset) + 0.5rem);
 }
 
 body {
@@ -111,12 +120,13 @@ p {
   outline-offset: 4px;
 }
 
-[hidden] {
-  display: none !important;
+/* O foco do destino do atalho aparece dentro da área de conteúdo. */
+#main:focus-visible {
+  outline-offset: -3px;
 }
 
-:target {
-  scroll-margin-top: 2rem;
+[hidden] {
+  display: none !important;
 }
 
 .container {

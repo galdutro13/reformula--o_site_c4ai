@@ -45,12 +45,20 @@ const { locale, translations, currentPath } = Astro.props;
         <span class="mobile-menu-button">
           <span class="menu-label-closed">{labels[locale].menu}</span>
           <span class="menu-label-open">{labels[locale].closeMenu}</span>
-          <span class="menu-label-closed" aria-hidden="true">
-            ☰
-          </span>
-          <span class="menu-label-open" aria-hidden="true">
-            ×
-          </span>
+          <img
+            class="menu-label-closed"
+            src={withBase('/media/nav-menu.svg')}
+            width="16"
+            height="16"
+            alt=""
+          />
+          <img
+            class="menu-label-open"
+            src={withBase('/media/nav-close.svg')}
+            width="16"
+            height="16"
+            alt=""
+          />
         </span>
       </summary>
       <div class="mobile-navigation-panel">

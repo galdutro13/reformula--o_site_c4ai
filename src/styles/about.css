@@ -253,9 +253,7 @@
 
 @media (width <= 700px) {
   .page-about #about-2 > .layout-row,
-  .page-about #about-gallery,
-  .page-about #contato > .layout-row,
-  .page-about #contact > .layout-row {
+  .page-about #about-gallery {
     grid-template-columns: minmax(0, 1fr);
   }
 }

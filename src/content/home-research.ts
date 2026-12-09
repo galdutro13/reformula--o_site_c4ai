@@ -21,7 +21,7 @@ export const homeResearchContent = {
   pt: {
     languages: {
       summary:
-        'Desenvolvimento de recursos linguísticos, modelos computacionais e tecnologias de processamento de linguagem natural para o português e as línguas indígenas brasileiras.',
+        'Desenvolvimento de recursos linguísticos, modelos computacionais e tecnologias de processamento de língua natural para o português e as línguas indígenas brasileiras.',
       label: 'Projetos de pesquisa',
       projects: [
         {
@@ -73,7 +73,7 @@ export const homeResearchContent = {
     governance: {
       summary:
         'Investigation of the social and political impacts of artificial intelligence, focusing on public policy, regulation, deployment and evaluation of AI systems.',
-      label: 'Research areas',
+      label: 'Research topics',
       descriptions: {
         'governance-macro':
           'Studies of the impacts of AI on society, regulation and public policy.',

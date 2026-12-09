@@ -1,6 +1,7 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import {
   researchSubareas,
+  researchTeams,
   aboutUpdate,
   leadershipPhotos,
   footerSocialLinks,
@@ -18,6 +19,13 @@ export async function assertSharedEditorial(page: Page, lang: string) {
       name: /^(Oportunidades|Opportunities)(?:\s|$)/,
       includeHidden: true,
     }),
+  ).toHaveCount(0);
+  const header = page.getByRole('banner');
+  await expect(header.getByText(/^(Recursos|Resources)$/i)).toHaveCount(0);
+  await expect(
+    header.locator(
+      'a[href="https://c4ai.inova.usp.br/pt/publicacoes/"], a[href="https://c4ai.inova.usp.br/publications/"], a[href="https://sites.google.com/icmc.usp.br/nlp2"]',
+    ),
   ).toHaveCount(0);
   const footer = page.getByRole('contentinfo');
   await expect(footer).toContainText(
@@ -44,7 +52,7 @@ export async function assertSharedEditorial(page: Page, lang: string) {
   ).toHaveCount(0);
 }
 
-async function assertGridColumns(items: Locator, columns: number) {
+export async function assertGridColumns(items: Locator, columns: number) {
   const boxes = await items.evaluateAll((els) =>
     els.map((el) => {
       const { x, y } = el.getBoundingClientRect();
@@ -155,7 +163,100 @@ for (const locale of ['pt', 'en'] as const) {
     await expect(harpia.locator('a[href^="mailto:"]')).toHaveCount(0);
   });
 
-  test(`${locale}: KEML preserva equipe, recursos, contatos e painéis no histórico`, async ({
+  test(`${locale}: painéis de equipe exibem somente os nomes na ordem das fontes`, async ({
+    page,
+  }) => {
+    await page.goto(pt ? '/pt/pesquisas/' : '/en/research/');
+    const label = pt ? 'Equipe' : 'Team';
+    await expect(
+      page.getByText(
+        /Role para ver todos os integrantes|Scroll to see all team members/i,
+      ),
+    ).toHaveCount(0);
+    await expect(
+      page.locator('main a[href*="/Equipes/" i][href*=".pdf" i]'),
+    ).toHaveCount(0);
+    for (const anchor of ['Climate_B_eng', 'OceanML_B_eng']) {
+      const project = page.locator(`#${anchor}`);
+      await expect(project).toBeVisible();
+      await expect(
+        project.locator('summary').filter({ hasText: label }),
+      ).toHaveCount(0);
+    }
+    for (const team of researchTeams) {
+      const project = page.locator(`#${team.anchor}`);
+      await expect(project).not.toContainText(
+        /ex-(membros|integrantes)|former members/i,
+      );
+      const panel = project.locator(`details[id="${team[locale]}"]`);
+      const summary = panel.locator('summary');
+      const body = panel.locator('.panel-body');
+      await expect(summary).toHaveText(label);
+      await summary.press('Enter');
+      const list = body.getByRole('list');
+      await expect(list).toBeVisible();
+      await expect(list.locator(':scope > li')).toHaveText(team.names);
+      await expect(body).toHaveText(team.names.join(' '), {
+        useInnerText: true,
+      });
+      await expect(body.locator('a')).toHaveCount(0);
+      expect(
+        await list.evaluate((el) => el.scrollWidth - el.clientWidth),
+      ).toBeLessThanOrEqual(1);
+      const region = body.getByRole('region', {
+        name: pt ? `Equipe do projeto ${team.project}` : `${team.project} team`,
+        exact: true,
+      });
+      await page.keyboard.press('Tab');
+      await expect(region).toBeFocused();
+      await expect(region).toHaveCSS('outline-style', 'solid');
+      await expect(region).toHaveCSS('overflow-y', 'scroll');
+      if (
+        await region.evaluate(() =>
+          CSS.supports('selector(::-webkit-scrollbar)'),
+        )
+      ) {
+        expect(
+          await region.evaluate(
+            (el) =>
+              Math.round(el.getBoundingClientRect().width) - el.clientWidth,
+          ),
+        ).toBeGreaterThan(0);
+      }
+      const dimensions = await region.evaluate((el) => ({
+        height: el.clientHeight,
+        full: el.scrollHeight,
+        limit: Math.min(
+          10 * parseFloat(getComputedStyle(el).lineHeight),
+          innerHeight / 2,
+        ),
+      }));
+      expect(dimensions.full).toBeGreaterThan(dimensions.height);
+      expect(
+        Math.abs(dimensions.height - dimensions.limit),
+      ).toBeLessThanOrEqual(1);
+      await page.keyboard.press('End');
+      await expect
+        .poll(() =>
+          region.evaluate(
+            (el) => el.scrollHeight - el.clientHeight - el.scrollTop,
+          ),
+        )
+        .toBeLessThanOrEqual(1);
+      await expect(list.locator('li').last()).toBeInViewport();
+      await page.keyboard.press('Tab');
+      await expect(region).not.toBeFocused();
+      await page.emulateMedia({ media: 'print' });
+      expect(
+        await region.evaluate((el) => el.scrollHeight - el.clientHeight),
+      ).toBeLessThanOrEqual(1);
+      await page.emulateMedia({ media: 'screen' });
+      await summary.press('Space');
+      await expect(body).toBeHidden();
+    }
+  });
+
+  test(`${locale}: histórico omite contatos e preserva equipe e recursos da KEML`, async ({
     page,
   }) => {
     await page.goto(pt ? '/pt/pesquisas/' : '/en/research/');
@@ -170,35 +271,18 @@ for (const locale of ['pt', 'en'] as const) {
     );
     await expect(keml).toContainText('Sarajane Peres');
     await expect(keml).toContainText('Fabio Cozman');
-    await expect(keml).toContainText(
-      pt ? 'c4ai-keml@usp.br' : 'c4ai-graphml@usp.br',
+    const history = page.locator('#previous-research');
+    await expect(history.locator('a[href^="mailto:" i]')).toHaveCount(0);
+    await expect(history.getByText(/^(Contato|Contact)$/i)).toHaveCount(0);
+    await expect(history).not.toContainText(
+      /Contato a confirmar|Contact to be confirmed|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i,
     );
-    const teamLinks = pt
-      ? [
-          'https://c4ai.inova.usp.br/C4AIrepositorios/Equipes/KEML%20_Portugues_Equipes_modeloC4AI_23.pdf',
-          'https://c4ai.inova.usp.br/C4AIrepositorios/Equipes/KEML_Port_Equipes_C4AI_16_04_24_ex_membros.pdf',
-        ]
-      : [
-          'https://c4ai.inova.usp.br/C4AIrepositorios/Equipes/GOML_Ingles_Equipes_modeloC4AI.pdf',
-          'https://c4ai.inova.usp.br/C4AIrepositorios/Equipes/KEML_Eng_Equipes_C4AI_16_04_24_ex_members.pdf',
-        ];
-    expect(
-      await keml
-        .locator('details')
-        .first()
-        .locator('a')
-        .evaluateAll((els) => els.map((el) => el.getAttribute('href'))),
-    ).toEqual(teamLinks);
     await expect(
       keml.locator('details').last().locator('a').first(),
     ).toHaveAttribute(
       'href',
       pt ? 'https://sites.usp.br/keml' : 'https://sites.usp.br/keml/en/keml-en',
     );
-    if (!pt)
-      await expect(keml).toContainText(
-        'Contact to be confirmed: the source shows an address associated with another group.',
-      );
   });
 
   test(`${locale}: destaques e liderança respeitam colunas e ordem visual`, async ({
@@ -223,10 +307,15 @@ for (const locale of ['pt', 'en'] as const) {
 
   test(`${locale}: Sobre preserva seis lideranças, fotografias, Difusão e contato`, async ({
     page,
-    javaScriptEnabled,
   }) => {
     const required = aboutUpdate[locale];
+    const mapRequest = page.waitForRequest((request) =>
+      request.url().startsWith('https://www.google.com/maps/embed?'),
+    );
     await page.goto(required.path);
+    const request = await mapRequest;
+    expect(request.headers().referer).toBeUndefined();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
     const leadership = page.locator(`#${required.leadership}`);
     await expect(leadership.getByRole('heading', { level: 4 })).toHaveText([
       ...required.people,
@@ -269,10 +358,16 @@ for (const locale of ['pt', 'en'] as const) {
     for (const src of ['/media/8b64dc5090e1.jpg', '/media/42ddc70db70c.jpg'])
       await expect(page.locator(`main img[src="${src}"]`)).toHaveCount(1);
     const outreach = page.locator(`#${required.outreach}`);
-    await expect(outreach).toContainText('Fernando Osório, USP');
-    await expect(outreach).toContainText(
-      pt ? 'Educação e Disseminação' : 'Education and Dissemination',
-    );
+    await expect(
+      outreach.getByRole('heading', { name: 'Fernando Osório' }),
+    ).toBeVisible();
+    await expect(outreach).toContainText(required.affiliation);
+    await expect(
+      outreach.getByRole('heading', {
+        level: 3,
+        name: required.education,
+      }),
+    ).toBeVisible();
     const mailLinks = page.locator('main a[href^="mailto:"]');
     expect(await mailLinks.count()).toBeGreaterThan(0);
     for (const link of await mailLinks.all())
@@ -282,33 +377,56 @@ for (const locale of ['pt', 'en'] as const) {
     );
     const contact = page.locator(`#${required.contact}`);
     await expect(contact).toContainText(
-      'Av. Profº Lúcio Martins Rodrigues, 370 – Butantã – São Paulo – SP',
+      'Av. Prof. Lúcio Martins Rodrigues, 370',
     );
-    await expect(contact).toContainText('CEP: 05508-020');
+    await expect(contact).toContainText(
+      pt
+        ? 'Butantã, São Paulo – SP · CEP 05508-020'
+        : 'Butantã, São Paulo – SP, 05508-020, Brazil',
+    );
     await expect(contact).toContainText('+55 11 2648-1695');
-    const workshop = page.locator(
-      '.external-embed[data-embed*="youtube-nocookie.com"]',
-    );
-    await expect(workshop).toContainText(required.workshop);
-    await expect(workshop.getByRole('link')).toHaveAttribute(
-      'href',
-      'https://youtu.be/F5WwcP-bYEA',
-    );
+    await expect(
+      page.getByText(required.workshop, { exact: false }),
+    ).toHaveCount(0);
+    await expect(
+      page.locator(
+        '[href*="F5WwcP-bYEA"], [data-embed*="F5WwcP-bYEA"], iframe[src*="F5WwcP-bYEA"]',
+      ),
+    ).toHaveCount(0);
     await expect(page.locator('main')).not.toContainText(
       /Assista o vídeo do Workshop!|See the Workshop video!/,
     );
-    await expect(page.locator('iframe')).toHaveCount(0);
-    const map = page.locator(
-      '.external-embed[data-embed*="www.google.com/maps"]',
+    await expect(page.locator('iframe')).toHaveCount(1);
+    const frame = page.locator('iframe');
+    await expect(frame).toHaveAttribute(
+      'title',
+      pt
+        ? 'Localização do C4AI no Google Maps'
+        : 'C4AI location on Google Maps',
     );
-    await expect(map.getByRole('link')).toHaveAttribute(
-      'href',
+    await expect(frame).toHaveAttribute('src', request.url());
+    await expect(frame).toHaveAttribute('referrerpolicy', 'no-referrer');
+    await expect(frame).toHaveAttribute('loading', 'eager');
+    const map = contact.getByRole('figure');
+    await expect(map.locator('iframe')).toHaveCount(1);
+    await expect(map.locator('figcaption')).toContainText(required.campus);
+    const route = map.getByRole('link', {
+      name: required.directions,
+      exact: true,
+    });
+    const destination = new URL((await route.getAttribute('href'))!);
+    expect(destination.origin + destination.pathname).toBe(
+      'https://www.google.com/maps/dir/',
+    );
+    expect(destination.searchParams.get('destination')).toBe(
+      'Centro de Inteligência Artificial C4AI, Av. Prof. Lúcio Martins Rodrigues, 370, São Paulo, SP, Brasil',
+    );
+    await expect(map.getByRole('link')).toHaveCount(1);
+    await expect(map.locator('button')).toHaveCount(0);
+    await expect(frame).toHaveAttribute(
+      'src',
       /google\.com\/maps\/embed\?pb=.*Center%20for%20Artificial%20Intelligence/,
     );
-    if (!javaScriptEnabled) {
-      await expect(workshop.getByRole('button')).toBeHidden();
-      await expect(map.getByRole('button')).toBeHidden();
-    }
     const promos = page.locator('#Overlappable');
     await expect(promos.getByRole('heading', { level: 2 })).toHaveCount(1);
     await expect(promos.getByRole('heading', { level: 3 })).toHaveCount(2);

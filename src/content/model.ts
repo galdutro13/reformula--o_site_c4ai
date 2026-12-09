@@ -1,6 +1,26 @@
 import { z } from 'astro/zod';
+import { teams, type TeamProject } from './teams.ts';
+
+export interface DetailsBlock {
+  type: 'details';
+  id: string;
+  label: string;
+  children: Block[];
+}
+
+export interface PreviousProjectBlock {
+  type: 'previousProject';
+  id: string;
+  acronym: string;
+  title: string;
+  description: string;
+  leadership: string;
+  panels: DetailsBlock[];
+}
 
 export type Block =
+  | PreviousProjectBlock
+  | { type: 'team'; project: TeamProject }
   | { type: 'challenge'; ref: string }
   | { type: 'html'; html: string }
   | { type: 'heading'; level: 2 | 3; text: string }
@@ -11,8 +31,9 @@ export type Block =
       width: number | null;
       height: number | null;
     }
+  | { type: 'locationMap'; url: string; label: string }
   | { type: 'embed'; url: string; label: string }
-  | { type: 'details'; id: string; label: string; children: Block[] }
+  | DetailsBlock
   | {
       type: 'group';
       id?: string;
@@ -21,8 +42,22 @@ export type Block =
     };
 
 const localImage = z.string().regex(/^\/media\/[a-z0-9.-]+$/);
+const detailsSchema = z.object({
+  type: z.literal('details'),
+  id: z.string(),
+  label: z.string().min(1),
+  children: z.array(z.lazy(() => blockSchema)).min(1),
+});
+
 export const blockSchema: z.ZodType<Block> = z.lazy(() =>
   z.discriminatedUnion('type', [
+    z.object({
+      type: z.literal('team'),
+      project: z.custom<TeamProject>(
+        (value) => typeof value === 'string' && Object.hasOwn(teams, value),
+        'Projeto de equipe desconhecido',
+      ),
+    }),
     z.object({ type: z.literal('challenge'), ref: z.string().min(1) }),
     z.object({
       type: z.literal('html'),
@@ -48,15 +83,28 @@ export const blockSchema: z.ZodType<Block> = z.lazy(() =>
       height: z.number().positive().nullable(),
     }),
     z.object({
+      type: z.literal('locationMap'),
+      url: z
+        .url()
+        .refine((value) =>
+          value.startsWith('https://www.google.com/maps/embed?'),
+        ),
+      label: z.string().min(1),
+    }),
+    z.object({
       type: z.literal('embed'),
       url: z.url(),
       label: z.string().min(1),
     }),
+    detailsSchema,
     z.object({
-      type: z.literal('details'),
-      id: z.string(),
-      label: z.string().min(1),
-      children: z.array(blockSchema).min(1),
+      type: z.literal('previousProject'),
+      id: z.string().min(1),
+      acronym: z.string().min(1),
+      title: z.string().min(1),
+      description: z.string().min(1),
+      leadership: z.string().min(1),
+      panels: z.array(detailsSchema),
     }),
     z.object({
       type: z.literal('group'),

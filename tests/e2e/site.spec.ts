@@ -16,6 +16,7 @@ import articleRequirements from './article-requirements.json' with { type: 'json
 import newsOrder from './news-order.json' with { type: 'json' };
 import { assertSharedEditorial } from './editorial-update';
 import './research-index';
+import './previous-projects';
 import './harpia';
 import './language-projects';
 import './governance-projects';
@@ -24,8 +25,10 @@ import './home-hero';
 import './about-intro';
 import './about-overview';
 import './about-leadership';
+import './about-outreach-contact';
 import './access-entry';
-import { openMobileHeader } from './header';
+import './sticky-header';
+import { assertSharedHeader, openMobileHeader } from './header';
 const origin = 'http://127.0.0.1:4321';
 const compact = (value: string) => value.replace(/\s/g, '');
 test.beforeEach(async ({ page }) => {
@@ -334,6 +337,7 @@ test('links, âncoras, imagens e arquivos locais de todos os HTML compilados', a
   for (const file of files) {
     const path = `/${file.replace(/(^|\/)index\.html$/, '$1')}`;
     await page.goto(path);
+    await assertSharedHeader(page);
     const ids = await page
       .locator('[id]')
       .evaluateAll((es) => es.map((e) => e.id));
@@ -396,7 +400,7 @@ for (const scenario of [
     home: '/',
     research: '/pt/pesquisas/',
     titles: [
-      'Processamento de linguagem natural para as línguas do Brasil',
+      'Processamento de língua natural para as línguas do Brasil',
       'Governança de IA',
     ],
     history: 'Projetos anteriores',

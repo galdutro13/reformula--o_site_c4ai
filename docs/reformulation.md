@@ -6,13 +6,13 @@ Home e Pesquisas, em PT/EN, passam a comunicar o novo foco autorizado pelo mante
 
 ## Organização adotada
 
-| Linha atual                                                                                                            | Registros associados                                | Âncora nova         |
-| ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------- |
-| Processamento de linguagem natural para as línguas do Brasil / Natural language processing for the languages of Brazil | NLP2 e ProIndL                                      | `languages`         |
-| Governança de IA e avaliação de LLMs / AI governance and LLM evaluation                                                | OBIA@C4AI e KEML                                    | `governance`        |
-| Trabalhos anteriores / Previous research                                                                               | OceanML, MClimate, AI Health e AgriBio, nessa ordem | `previous-research` |
+| Linha atual                                                                                                         | Registros associados                                | Âncora nova         |
+| ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------- |
+| Processamento de língua natural para as línguas do Brasil / Natural language processing for the languages of Brazil | NLP2 e ProIndL                                      | `languages`         |
+| Governança de IA e avaliação de LLMs / AI governance and LLM evaluation                                             | OBIA@C4AI e KEML                                    | `governance`        |
+| Trabalhos anteriores / Previous research                                                                            | OceanML, MClimate, AI Health e AgriBio, nessa ordem | `previous-research` |
 
-As duas primeiras linhas têm sínteses novas e equivalentes nos dois idiomas, limitadas ao foco informado: português, línguas indígenas, governança de IA e avaliação de grandes modelos de linguagem. Elas aparecem com igual importância na Home e no início de Pesquisas. A Home mantém ilustração, acesso a Sobre e destaque de diversidade e inclusão.
+As duas primeiras linhas têm sínteses novas e equivalentes nos dois idiomas, limitadas ao foco informado: português, línguas indígenas, governança de IA e avaliação de grandes modelos de língua. Elas aparecem com igual importância na Home e no início de Pesquisas. A Home mantém ilustração, acesso a Sobre e destaque de diversidade e inclusão.
 
 Os registros detalhados dos oito grupos foram preservados sem alterações, incluindo lideranças, equipes, recursos, contatos e avisos de divergência existentes. A procedência dos dados fica registrada nesta documentação; os avisos de revisão foram removidos da interface por solicitação do mantenedor. Associar OBIA/KEML ao eixo de governança não significa afirmar que todas as atividades históricas de KEML continuam no escopo atual.
 
@@ -84,7 +84,7 @@ Esta etapa não reescreve inventários, relatórios, capturas ou demais evidênc
 
 O mantenedor solicitou corrigir somente a navegação inicial de Pesquisas, cuja distribuição em três colunas equiparava os dois eixos e Trabalhos anteriores. A segunda imagem anexada orienta o redesign: dois cartões discretos, de largura equivalente, com título, descrição e links subordinados; histórico em faixa complementar inferior. A composição usa as cores e a tipografia existentes, CSS Grid no desktop e empilhamento no mobile.
 
-A navegação recebe o título “Explore nossas pesquisas” (“Explore our research”) e a introdução “Conheça nossas linhas de pesquisa e acesse as áreas temáticas.” (“Discover our research areas and explore their themes.”). Os títulos dos cartões identificam línguas do Brasil e Governança de IA, sem funcionar como links adicionais. Os destinos continuam sendo `#languages`, `#governance-macro`, `#governance-micro` e `#previous-research`, nessa ordem. `#governance` permanece disponível na seção e no acesso da Home.
+A navegação recebe o título “Explore nossas pesquisas” (“Explore our research”) e a introdução “Conheça nossas linhas de pesquisa e acesse as áreas temáticas.” (“Discover our research topics and explore their themes.”). Os títulos dos cartões identificam línguas do Brasil e Governança de IA, sem funcionar como links adicionais. Os destinos continuam sendo `#languages`, `#governance-macro`, `#governance-micro` e `#previous-research`, nessa ordem. `#governance` permanece disponível na seção e no acesso da Home.
 
 A descrição de línguas é preservada; a síntese do índice de governança passa a ser “Estudos sobre políticas públicas, implantação e avaliação de sistemas de inteligência artificial.”, traduzida como “Studies of public policy, deployment and evaluation of artificial intelligence systems.”. O histórico usa “Conheça os registros de pesquisas anteriores do C4AI.” (“Explore records of previous C4AI research.”), limitando a descrição aos registros disponíveis. As chamadas de ação são “Conhecer esta linha de pesquisa” / “Explore this research area” e “Consultar trabalhos anteriores” / “Browse previous research”. Macro e Micro mantêm seus nomes completos.
 
@@ -314,3 +314,7 @@ A [conferência adicional em Chromium](reformulation/2026-10-30-research-history
 Foram revisadas visualmente 12 capturas sem JavaScript. A foto permanece visível, os títulos e as descrições ficam legíveis, e o índice se adapta à largura, incluindo [destaque PT no desktop](reformulation/2026-10-30-research-history-hero/screenshots/pt-1440-no-js-hero.png), [índice PT no desktop](reformulation/2026-10-30-research-history-hero/screenshots/pt-1440-no-js-history-index.png), [destaque PT a 390 px](reformulation/2026-10-30-research-history-hero/screenshots/pt-390-no-js-hero.png), [destaque EN a 320 px](reformulation/2026-10-30-research-history-hero/screenshots/en-320-no-js-hero.png) e [índice EN a 320 px](reformulation/2026-10-30-research-history-hero/screenshots/en-320-no-js-history-index.png). O nome inglês do título se distribui em duas linhas a 320 px, sem sobreposição ou truncamento.
 
 Safari, Firefox, leitores de tela e dispositivos físicos não foram verificados nesta etapa. Os arquivos da fotografia, os registros históricos, as rotas e os demais conteúdos foram preservados. O servidor de desenvolvimento preexistente não foi encerrado; após a suíte, a prévia estática foi iniciada em `http://127.0.0.1:4321/`. Não houve commit, push ou publicação.
+
+## Retirada de Recursos do cabeçalho — 06/12/2026
+
+O mantenedor solicitou retirar o submenu Recursos/Resources e os links Publicações/Publications e NLP2 – Web Portal do cabeçalho PT/EN em todas as larguras. As seções dos projetos e as rotas permanecem intactas.

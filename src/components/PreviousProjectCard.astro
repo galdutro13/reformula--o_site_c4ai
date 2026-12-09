@@ -1,0 +1,41 @@
+---
+import ContentPanel from './ContentPanel.astro';
+import type { PreviousProjectBlock } from '../content/model';
+import type { Locale } from '../i18n/ui';
+
+interface Props {
+  project: PreviousProjectBlock;
+  locale: Locale;
+  headingOffset?: 0 | 1 | 2;
+}
+const { project, locale, headingOffset } = Astro.props;
+---
+
+<article
+  class="previous-project-card"
+  id={project.id}
+  aria-labelledby={`${project.id}-title`}
+>
+  <header>
+    <h3 id={`${project.id}-title`}>{project.acronym}</h3>
+    <p>{project.title}</p>
+  </header>
+  <p class="previous-project-description">{project.description}</p>
+  <div class="previous-project-footer">
+    <dl>
+      <dt>{locale === 'pt' ? 'Liderança' : 'Leadership'}</dt>
+      <dd>{project.leadership}</dd>
+    </dl>
+    {project.panels.length > 0 && (
+      <div class="previous-project-panels">
+        {project.panels.map((panel) => (
+          <ContentPanel
+            panel={panel}
+            locale={locale}
+            headingOffset={headingOffset}
+          />
+        ))}
+      </div>
+    )}
+  </div>
+</article>

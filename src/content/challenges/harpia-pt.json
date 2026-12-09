@@ -12,7 +12,7 @@
   "blocks": [
     {
       "type": "html",
-      "html": "<p>HarpIA é uma plataforma de código aberto voltada à avaliação de grandes modelos de linguagem (LLMs), com ferramentas para tornar esse processo mais padronizado, reprodutível e transparente.</p>"
+      "html": "<p>HarpIA é uma plataforma de código aberto voltada à avaliação de grandes modelos de língua (LLMs), com ferramentas para tornar esse processo mais padronizado, reprodutível e transparente.</p>"
     },
     {
       "type": "html",
@@ -25,8 +25,8 @@
   ],
   "overview": {
     "acronym": "HarpIA",
-    "title": "Avaliação de Grandes Modelos de Linguagem",
-    "summary": "Plataforma de código aberto dedicada à avaliação de grandes modelos de linguagem (LLMs), com ferramentas para tornar esse processo mais padronizado, reprodutível e transparente.",
+    "title": "Avaliação de Grandes Modelos de Língua",
+    "summary": "Plataforma de código aberto dedicada à avaliação de grandes modelos de língua (LLMs), com ferramentas para tornar esse processo mais padronizado, reprodutível e transparente.",
     "focusAreas": [
       {
         "title": "Avaliação humana e automatizada de LLMs",
@@ -62,7 +62,11 @@
       "children": [
         {
           "type": "html",
-          "html": "<p>Os créditos do projeto apresentam as seguintes responsabilidades:</p><ul><li><strong>Líderes de pesquisa:</strong> Anarosa Alvez Franco Brandão, Fabio Gagliardi Cozman e Sarajane Marques Peres.</li><li><strong>Pesquisadores:</strong> Bernardo Nunes Gonçalves, Fabio José Muneratti Ortega, Marcos Lopes e Paulo Pirozelli.</li><li><strong>Liderança de desenvolvimento e arquitetura:</strong> Vinícius Bitencourt Matos.</li><li><strong>Gestão de qualidade e divulgação:</strong> André Paulino de Lima.</li></ul>"
+          "html": "<p>Os créditos do projeto apresentam as seguintes responsabilidades:</p>"
+        },
+        {
+          "type": "team",
+          "project": "HarpIA"
         },
         {
           "type": "html",

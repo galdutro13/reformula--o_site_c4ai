@@ -42,7 +42,7 @@ for (const locale of ['pt', 'en']) {
 }
 
 for (const locale of ['pt', 'en']) {
-  test(`${locale}: workshop envia somente a origem como Referer`, async ({
+  test(`${locale}: Sobre carrega apenas o mapa externo e omite o Referer`, async ({
     page,
   }) => {
     const external: { url: string; referer: string | undefined }[] = [];
@@ -59,43 +59,14 @@ for (const locale of ['pt', 'en']) {
     await page.goto(
       (locale === 'pt' ? '/pt/sobre/' : '/en/about/') + '?origem=teste#main',
     );
-    const embed = page.locator(
-      '.external-embed[data-embed*="youtube-nocookie.com"]',
-    );
-    await expect(embed.getByRole('button')).toBeVisible();
-    await expect(page.locator('iframe')).toHaveCount(0);
-    expect(external).toEqual([]);
-    await embed.getByRole('button').click();
-    await expect(page.locator('iframe')).toHaveCount(1);
-    await expect.poll(() => external.length).toBe(1);
     expect(external).toEqual([
       {
-        url: 'https://www.youtube-nocookie.com/embed/F5WwcP-bYEA',
-        referer: 'http://127.0.0.1:4321/',
+        url: expect.stringMatching(
+          /^https:\/\/www\.google\.com\/maps\/embed\?pb=/,
+        ),
+        referer: undefined,
       },
     ]);
-    await expect(embed.locator('iframe')).toHaveAttribute(
-      'title',
-      locale === 'pt' ? 'Vídeo do workshop — 2022' : 'Workshop video — 2022',
-    );
-    await expect(embed.locator('iframe')).toHaveAttribute(
-      'allowfullscreen',
-      '',
-    );
-    await expect(embed.getByRole('link')).toHaveAttribute(
-      'href',
-      'https://youtu.be/F5WwcP-bYEA',
-    );
-    const map = page.locator(
-      '.external-embed[data-embed*="www.google.com/maps"]',
-    );
-    await map.getByRole('button').click();
-    await expect(map.locator('iframe')).toHaveAttribute(
-      'referrerpolicy',
-      'no-referrer',
-    );
-    await expect.poll(() => external.length).toBe(2);
-    expect(external[1].referer).toBeUndefined();
   });
 }
 

@@ -1,0 +1,161 @@
+---
+import '../styles/about-contact.css';
+import AboutAction from './AboutAction.astro';
+import LocationMap from './LocationMap.astro';
+import Media from './Media.astro';
+import {
+  aboutContactContent,
+  campusMapUrl,
+  contactEmail,
+  contactPhone,
+  contactStreet,
+  directionsUrl,
+  postalCode,
+} from '../content/about-contact';
+import { aboutLeadershipContent } from '../content/about-leadership';
+import { aboutOverviewContent } from '../content/about-overview';
+import { withBase } from '../i18n/routes';
+import type { Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const copy = aboutContactContent[locale];
+const coordinator = aboutLeadershipContent[locale].groups
+  .flatMap((group) => group.profiles)
+  .find((person) => person.id === 'fernando-osorio');
+if (!coordinator)
+  throw new Error('Perfil de Fernando Osório ausente em Liderança.');
+const mailto = `mailto:${contactEmail}`;
+const channels = [
+  {
+    icon: 'phone',
+    label: copy.phone,
+    text: contactPhone,
+    href: `tel:${contactPhone.replace(/[ -]/g, '')}`,
+  },
+  { icon: 'mail', label: copy.email, text: contactEmail, href: mailto },
+];
+---
+
+<div class="about-contact-sections">
+  <section id={copy.outreachId} aria-labelledby="about-outreach-title">
+    <h2 class="about-section-title" id="about-outreach-title">
+      {copy.outreach}
+    </h2>
+    <div class="outreach-grid">
+      <div class="outreach-copy">
+        <h3>{copy.education}</h3>
+        <div class="outreach-paragraphs">
+          {copy.paragraphs.map((text) => (
+            <p>{text}</p>
+          ))}
+        </div>
+        <AboutAction href={mailto} icon="arrow-right">
+          {copy.contactTeam}
+        </AboutAction>
+      </div>
+      <article
+        class="leadership-card outreach-coordinator"
+        aria-labelledby="outreach-coordinator-name"
+      >
+        <p class="coordinator-role">{coordinator.role}</p>
+        <div class="coordinator-identity">
+          <Media
+            class="leadership-photo"
+            src={coordinator.image.src}
+            alt={coordinator.image.alt}
+          />
+          <div>
+            <h3 id="outreach-coordinator-name">{coordinator.name}</h3>
+            <p class="leadership-affiliation">
+              {coordinator.affiliation.replace('São Paulo', 'São\u00a0Paulo')}
+            </p>
+          </div>
+        </div>
+        <AboutAction href={`#leadership-${coordinator.id}`} icon="arrow-right">
+          {copy.viewProfile}
+        </AboutAction>
+      </article>
+    </div>
+  </section>
+  <section
+    id={aboutOverviewContent[locale].location.contactAnchor}
+    aria-labelledby="about-contact-title"
+  >
+    <h2 class="about-section-title" id="about-contact-title">
+      {copy.contact}
+    </h2>
+    <div class="contact-grid">
+      <div class="contact-details">
+        <div class="contact-address">
+          <span class="contact-icon">
+            <img
+              src={withBase('/media/about-map-pin.svg')}
+              width="22"
+              height="22"
+              alt=""
+            />
+          </span>
+          <div>
+            <h3>{copy.address}</h3>
+            <address>
+              <strong>{copy.institution}</strong>
+              <span>{copy.building}</span>
+              <span>{contactStreet}</span>
+              <span>
+                {copy.city} <span class="postal-code">{postalCode}</span>
+                {copy.countrySuffix}
+              </span>
+            </address>
+          </div>
+        </div>
+        {channels.map((channel) => (
+          <div class="contact-channel">
+            <span class="contact-icon">
+              <img
+                src={withBase(`/media/about-${channel.icon}.svg`)}
+                width="22"
+                height="22"
+                alt=""
+              />
+            </span>
+            <strong>{channel.label}</strong>
+            <AboutAction href={channel.href}>{channel.text}</AboutAction>
+          </div>
+        ))}
+      </div>
+      <figure class="campus-map" id="reusable-sections-5">
+        <LocationMap url={campusMapUrl(locale)} locale={locale} />
+        <figcaption>
+          <strong>{copy.campus}</strong>
+          <AboutAction href={directionsUrl} icon="directions">
+            {copy.directions}
+          </AboutAction>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+  <section
+    class="about-privacy"
+    id={copy.privacyId}
+    aria-labelledby="about-privacy-title"
+  >
+    <div>
+      <h2 id="about-privacy-title">
+        <img
+          src={withBase('/media/about-shield.svg')}
+          width="22"
+          height="22"
+          alt=""
+        />
+        {copy.privacy}
+      </h2>
+      <p>{copy.notice}</p>
+    </div>
+    <AboutAction href={mailto} icon="arrow-right">
+      {copy.ask}
+    </AboutAction>
+  </section>
+</div>

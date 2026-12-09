@@ -230,11 +230,6 @@ for (const locale of ['pt', 'en'] as const) {
       await expect(team).toHaveAttribute('id', expected.teamId);
       await expect(resources).toHaveAttribute('id', expected.resourceId);
       expect(
-        await team
-          .locator('a')
-          .evaluateAll((els) => els.map((el) => el.getAttribute('href'))),
-      ).toEqual([...expected.teamUrls]);
-      expect(
         await resources
           .locator('a')
           .evaluateAll((els) => els.map((el) => el.getAttribute('href'))),

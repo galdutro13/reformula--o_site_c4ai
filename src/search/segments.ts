@@ -1,4 +1,5 @@
 import type { Block } from '../content/model';
+import { teams } from '../content/teams.ts';
 
 export interface SearchSegment {
   format: 'html' | 'text';
@@ -18,14 +19,25 @@ export async function searchSegments(
   const segments = await Promise.all(
     blocks.map(async (block): Promise<SearchSegment[]> => {
       switch (block.type) {
+        case 'previousProject':
+          return [
+            { format: 'text', value: block.acronym },
+            { format: 'text', value: block.title },
+            { format: 'text', value: block.description },
+            { format: 'text', value: block.leadership },
+            ...(await searchSegments(block.panels, resolveChallenge)),
+          ];
+        case 'team':
+          return teams[block.project].map(({ names }) => ({
+            format: 'text',
+            value: names.join(' '),
+          }));
         case 'html':
           return [{ format: 'html', value: block.html }];
         case 'heading':
           return [{ format: 'text', value: block.text }];
         case 'image':
           return block.alt ? [{ format: 'text', value: block.alt }] : [];
-        case 'embed':
-          return [{ format: 'text', value: block.label }];
         case 'details':
           return [
             { format: 'text', value: block.label },
@@ -38,6 +50,9 @@ export async function searchSegments(
             await resolveChallenge(block.ref),
             resolveChallenge,
           );
+        default:
+          // Embedded content contributes its visible label to the search index.
+          return [{ format: 'text', value: block.label }];
       }
     }),
   );

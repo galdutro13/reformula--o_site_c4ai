@@ -25,16 +25,28 @@ for (const locale of ['pt', 'en'] as const) {
     }
     await expect(harpia.locator('#harpia-modules')).toHaveCount(0);
     const team = harpia.locator('#harpia-team');
-    for (const name of [
+    const names = [
       'Anarosa Alvez Franco Brandão',
+      'Fabio Gagliardi Cozman',
+      'Sarajane Marques Peres',
       'Bernardo Nunes Gonçalves',
       'Fabio José Muneratti Ortega',
       'Marcos Lopes',
       'Paulo Pirozelli',
       'Vinícius Bitencourt Matos',
       'André Paulino de Lima',
-    ])
-      await expect(team).toContainText(name);
+    ];
+    for (const name of names) await expect(team).toContainText(name);
+    const text = await team.locator('ul').innerText();
+    const positions = names.map((name) => text.indexOf(name));
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+    await expect(team.locator('li strong')).toHaveCount(4);
+    await expect(team.locator('.panel-body [tabindex]')).toHaveCount(0);
+    await expect(team.locator('ul').locator('..')).toHaveCSS(
+      'max-height',
+      'none',
+    );
     await expect(team.getByRole('link')).toHaveAttribute(
       'href',
       required.credits,

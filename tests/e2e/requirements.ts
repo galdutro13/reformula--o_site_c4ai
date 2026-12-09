@@ -1,6 +1,104 @@
 // Contrato independente do mapa de rotas e das coleções. Textos e URLs congelados
 // das fontes inventariadas; alterações exigem justificativa editorial na revisão.
 import articleRequirements from './article-requirements.json' with { type: 'json' };
+import teamNames from './team-requirements.json' with { type: 'json' };
+
+export const previousProjects = [
+  {
+    acronym: 'OceanML',
+    pt: [
+      'Aprendizado de Máquina Baseado em Oceanografia',
+      'Eduardo Tannuri e Zhao Liang',
+    ],
+    en: [
+      'Oceanography-based Machine Learning',
+      'Eduardo Tannuri and Zhao Liang',
+    ],
+  },
+  {
+    acronym: 'MClimate',
+    pt: [
+      'Tomada de Decisões Multicritério sobre o Clima',
+      'Alexandre Delbem e Antonio Saraiva',
+    ],
+    en: [
+      'Multicriteria Decision-Making on Climate',
+      'Alexandre Delbem and Antonio Saraiva',
+    ],
+  },
+  {
+    acronym: 'AI Health',
+    pt: [
+      'Aprendizado de Máquina para Diagnóstico e Reabilitação',
+      'José Krieger e Zhao Liang',
+    ],
+    en: [
+      'Machine Learning for Diagnosis and Rehabilitation',
+      'José Krieger and Zhao Liang',
+    ],
+  },
+  {
+    acronym: 'AgriBio',
+    pt: [
+      'Tomada de Decisão Causal Multicritério em Redes de Produção Alimentar',
+      'Alexandre Delbem e Antonio Saraiva',
+    ],
+    en: [
+      'Causal Multicriteria Decision Making in Food Production Networks',
+      'Alexandre Delbem and Antonio Saraiva',
+    ],
+  },
+  {
+    acronym: 'KEML',
+    pt: [
+      'Aprendizado de Máquinas com Conhecimento Aprimorado',
+      'Sarajane Peres e Fabio Cozman',
+    ],
+    en: [
+      'Knowledge Enhanced Machine Learning',
+      'Sarajane Peres and Fabio Cozman',
+    ],
+  },
+] as const;
+
+export const researchTeams = [
+  {
+    project: 'NLP2',
+    anchor: 'NLP2_B_eng',
+    pt: '16252-c50',
+    en: '5-c53',
+    names: teamNames.nlp2,
+  },
+  {
+    project: 'ProIndL',
+    anchor: 'ProIndL_B_eng',
+    pt: '16252-c69',
+    en: '5-c76',
+    names: teamNames.proindl,
+  },
+  {
+    project: 'KEML',
+    anchor: 'KEML_B_eng',
+    pt: '16252-c87',
+    en: '5-c98',
+    names: teamNames.keml,
+  },
+  {
+    project: 'AI Health',
+    anchor: 'AlHealth_B_eng',
+    pt: '16252-c127',
+    en: '5-c169',
+    names: teamNames['ai-health'],
+  },
+  {
+    project: 'AgriBio',
+    anchor: 'AgriBio_B_eng',
+    pt: '16252-c137',
+    en: '5-c183',
+    names: teamNames.agribio,
+  },
+] as const;
+
 // Versão fixa; cada página acrescenta seu caminho em `page` para renovar a
 // associação antiga no Safari. SHA-256 do SVG circular aprovado em 29/10.
 export const favicon = {
@@ -86,13 +184,13 @@ export const requiredPages: RequiredPage[] = [
     heading:
       'Um centro de pesquisa em inteligência artificial avançada no Brasil.',
     description:
-      'O C4AI concentra suas pesquisas em duas linhas: processamento de linguagem natural para as línguas do Brasil, incluindo português e línguas indígenas, e governança de IA, com governança macro (IA e políticas públicas) e micro (implantação e avaliação de IA).',
+      'O C4AI concentra suas pesquisas em duas linhas: processamento de língua natural para as línguas do Brasil, incluindo português e línguas indígenas, e governança de IA, com governança macro (IA e políticas públicas) e micro (implantação e avaliação de IA).',
     pair: '/en/',
   },
   ...principalPages.map((p) => ({
     ...p,
     description: ['/', '/pt/pesquisas/'].includes(p.path)
-      ? 'O C4AI concentra suas pesquisas em duas linhas: processamento de linguagem natural para as línguas do Brasil, incluindo português e línguas indígenas, e governança de IA, com governança macro (IA e políticas públicas) e micro (implantação e avaliação de IA).'
+      ? 'O C4AI concentra suas pesquisas em duas linhas: processamento de língua natural para as línguas do Brasil, incluindo português e línguas indígenas, e governança de IA, com governança macro (IA e políticas públicas) e micro (implantação e avaliação de IA).'
       : ['/en/', '/en/research/'].includes(p.path)
         ? 'C4AI focuses its research on two areas: natural language processing for the languages of Brazil, including Portuguese and Indigenous languages, and AI governance, with macro governance (AI and public policy) and micro governance (AI deployment and evaluation).'
         : p.heading,
@@ -139,9 +237,9 @@ export const requiredPages: RequiredPage[] = [
 // línguas e governança substituem as siglas como headings; os nove registros permanecem.
 export const challenges = {
   pt: [
-    'Processamento de Linguagem Natural para o Português',
+    'Processamento de Língua Natural para o Português',
     'Fortalecimento das Línguas Indígenas Brasileiras com IA',
-    'Avaliação de Grandes Modelos de Linguagem',
+    'Avaliação de Grandes Modelos de Língua',
     'KEML',
     'OceanML',
     'MClimate',
@@ -326,7 +424,7 @@ export const researchSubareas = {
       title: 'Implantação e avaliação de IAs',
       record: 'harpia',
       name: 'HarpIA',
-      projectTitle: 'Avaliação de Grandes Modelos de Linguagem',
+      projectTitle: 'Avaliação de Grandes Modelos de Língua',
     },
   ],
   en: [
@@ -396,7 +494,6 @@ export const globalHeader = {
       { label: 'Pesquisas', href: '/pt/pesquisas/' },
       { label: 'Notícias', href: '/pt/noticias/' },
     ],
-    resources: 'Recursos',
     menus: [
       {
         name: 'Seções de Sobre',
@@ -425,23 +522,6 @@ export const globalHeader = {
           ['Tech Law', '/pt/noticias/#techLaw_port'],
           ['Encontros C4AI', '/pt/noticias/#05_port'],
           ['Press & Media', '/pt/noticias/#press'],
-        ],
-      },
-      {
-        name: 'Recursos',
-        className: 'resource-menu',
-        index: 0,
-        firstLink: 'Publicações (site externo)',
-        firstHref: 'https://c4ai.inova.usp.br/pt/publicacoes/',
-        links: [
-          [
-            'Publicações (site externo)',
-            'https://c4ai.inova.usp.br/pt/publicacoes/',
-          ],
-          [
-            'NLP2 – Web Portal (site externo)',
-            'https://sites.google.com/icmc.usp.br/nlp2',
-          ],
         ],
       },
     ],
@@ -489,7 +569,6 @@ export const globalHeader = {
       { label: 'Research', href: '/en/research/' },
       { label: 'News', href: '/en/news/' },
     ],
-    resources: 'Resources',
     menus: [
       {
         name: 'Sections of About',
@@ -518,23 +597,6 @@ export const globalHeader = {
           ['Tech Law', '/en/news/#techLaw'],
           ['C4AI Meetings', '/en/news/#05'],
           ['Press & Media', '/en/news/#others'],
-        ],
-      },
-      {
-        name: 'Resources',
-        className: 'resource-menu',
-        index: 0,
-        firstLink: 'Publications (external site)',
-        firstHref: 'https://c4ai.inova.usp.br/publications/',
-        links: [
-          [
-            'Publications (external site)',
-            'https://c4ai.inova.usp.br/publications/',
-          ],
-          [
-            'NLP2 – Web Portal (external site)',
-            'https://sites.google.com/icmc.usp.br/nlp2',
-          ],
         ],
       },
     ],
@@ -568,10 +630,10 @@ export const homeResearch = {
     title: 'Nossas linhas de pesquisa',
     cards: [
       {
-        title: 'Processamento de linguagem natural para as línguas do Brasil',
+        title: 'Processamento de língua natural para as línguas do Brasil',
         href: '/pt/pesquisas/#languages',
         summary:
-          'Desenvolvimento de recursos linguísticos, modelos computacionais e tecnologias de processamento de linguagem natural para o português e as línguas indígenas brasileiras.',
+          'Desenvolvimento de recursos linguísticos, modelos computacionais e tecnologias de processamento de língua natural para o português e as línguas indígenas brasileiras.',
         navigation: 'Projetos de pesquisa',
         links: [
           {
@@ -617,7 +679,7 @@ export const homeResearch = {
   },
   en: {
     path: '/en/',
-    title: 'Our research areas',
+    title: 'Our research topics',
     cards: [
       {
         title: 'Natural language processing for the languages of Brazil',
@@ -647,7 +709,7 @@ export const homeResearch = {
         href: '/en/research/#governance',
         summary:
           'Investigation of the social and political impacts of artificial intelligence, focusing on public policy, regulation, deployment and evaluation of AI systems.',
-        navigation: 'Research areas',
+        navigation: 'Research topics',
         links: [
           {
             title: 'AI and public policy',
@@ -679,9 +741,9 @@ export const researchIndex = {
       'Conheça nossas linhas de pesquisa e acesse as áreas temáticas.',
     areas: [
       {
-        title: 'Processamento de linguagem natural para as línguas do Brasil',
+        title: 'Processamento de língua natural para as línguas do Brasil',
         description:
-          'Pesquisa em processamento de linguagem natural para o português e as línguas indígenas brasileiras.',
+          'Pesquisa em processamento de língua natural para o português e as línguas indígenas brasileiras.',
       },
       {
         title: 'Governança de IA',
@@ -707,7 +769,7 @@ export const researchIndex = {
   en: {
     path: '/en/research/',
     title: 'Explore our research',
-    introduction: 'Discover our research areas and explore their themes.',
+    introduction: 'Discover our research topics and explore their themes.',
     areas: [
       {
         title: 'Natural language processing for the languages of Brazil',
@@ -750,6 +812,15 @@ export const aboutUpdate = {
     leadership: 'lideranca',
     outreach: 'difusao',
     contact: 'contato',
+    privacy: 'privacidade',
+    affiliation: 'Universidade de São Paulo — USP',
+    education: 'Educação e disseminação',
+    campus: 'Campus Butantã',
+    directions: 'Como chegar',
+    sectionTitles: ['Difusão', 'Contato', 'Privacidade e proteção de dados'],
+    teamAction: 'Falar com a equipe do C4AI',
+    profileAction: 'Ver perfil',
+    privacyAction: 'Falar sobre privacidade',
     people: [
       'Fabio Cozman',
       'Fernando Osório',
@@ -773,6 +844,15 @@ export const aboutUpdate = {
     leadership: 'leadership',
     outreach: 'outreach',
     contact: 'contact',
+    privacy: 'privacy',
+    affiliation: 'University of São Paulo — USP',
+    education: 'Education and dissemination',
+    campus: 'Butantã campus',
+    directions: 'Get directions',
+    sectionTitles: ['Outreach', 'Contact', 'Privacy and data protection'],
+    teamAction: 'Contact the C4AI team',
+    profileAction: 'View profile',
+    privacyAction: 'Ask about privacy',
     people: [
       'Fabio Cozman',
       'Fernando Osório',
@@ -852,7 +932,7 @@ export const aboutLeadership = {
       },
       {
         name: 'João Paulo Veiga',
-        role: 'Coordenador de Impacto (atuação)',
+        role: 'Coordenador de Impacto',
         affiliation: 'Universidade de São Paulo — USP',
         biography:
           'Bacharel em Ciências Sociais, mestre e doutor em Ciência Política pela USP. Professor do Departamento de Ciência Política da FFLCH-USP e do Instituto de Relações Internacionais da USP.',
@@ -939,7 +1019,7 @@ export const aboutLeadership = {
       },
       {
         name: 'João Paulo Veiga',
-        role: 'Impact Coordinator (acting)',
+        role: 'Impact Coordinator',
         affiliation: 'University of São Paulo — USP',
         biography:
           'Bachelor’s degree in Social Sciences and a master’s degree and PhD in Political Science from USP. Professor at USP’s Department of Political Science (FFLCH) and Institute of International Relations.',
@@ -1063,24 +1143,21 @@ export const languageProjects = {
       {
         anchor: 'NLP2_B_eng',
         acronym: 'NLP2',
-        title: 'Processamento de Linguagem Natural para o Português',
+        title: 'Processamento de Língua Natural para o Português',
         summary:
           'Desenvolvimento de recursos linguísticos e ferramentas abertas para aprimorar o processamento automático do português brasileiro escrito e falado.',
         focusAreas: [
           'Análise sintática e anotação linguística.',
-          'Construção de corpora e modelos de linguagem.',
+          'Construção de corpora e modelos de língua.',
           'Reconhecimento, síntese e processamento da fala.',
         ],
         leaders: 'Marcelo Finger, Sandra M. Aluísio e Thiago A. S. Pardo.',
         contact: 'c4ai-nlp2@usp.br',
         teamId: '16252-c50',
         resourceId: '16252-c53',
-        teamUrls: [
-          'https://c4ai.inova.usp.br/C4AIrepositorios/Equipes/NLP2%20_Portugues_Equipes_modeloC4AI_23.pdf',
-        ],
         resourceUrls: nlp2ResourceUrls,
         detailedText:
-          'O objetivo deste desafio de pesquisa é reunir dados abertos e ferramentas para habilitar o PLN (Processamento de Linguagem Natural) de alto nível para o português (escrito e falado). O grupo de pesquisa concentrou-se em:',
+          'O objetivo deste desafio de pesquisa é reunir dados abertos e ferramentas para habilitar o PLN (Processamento de Língua Natural) de alto nível para o português (escrito e falado). O grupo de pesquisa concentrou-se em:',
       },
       {
         anchor: 'ProIndL_B_eng',
@@ -1097,9 +1174,6 @@ export const languageProjects = {
         contact: 'c4ai-proindl@usp.br',
         teamId: '16252-c69',
         resourceId: '16252-c72',
-        teamUrls: [
-          'https://c4ai.inova.usp.br/C4AIrepositorios/Equipes/PROINDL%20_port.pdf',
-        ],
         resourceUrls: ['https://conexoesoriginarias.github.io/'],
         detailedText: 'Este desafio de pesquisa explora três questões-chave:',
       },
@@ -1107,7 +1181,7 @@ export const languageProjects = {
   },
   en: {
     path: '/en/research/',
-    focus: 'Main research areas',
+    focus: 'Main research topics',
     leadership: 'Leadership',
     panels: ['Explore the project', 'Team', 'Resources and publications'],
     cards: [
@@ -1126,9 +1200,6 @@ export const languageProjects = {
         contact: 'c4ai-nlp2@usp.br',
         teamId: '5-c53',
         resourceId: '5-c56',
-        teamUrls: [
-          'https://c4ai.inova.usp.br/C4AIrepositorios/Equipes/NLP2 _Ingles_Equipes_modeloC4AI_23.pdf',
-        ],
         resourceUrls: nlp2ResourceUrls,
         detailedText:
           'The goal of this research challenge is to put together open data and tools to enable high-level NLP for Portuguese (written and spoken). The research group has focused on:',
@@ -1148,9 +1219,6 @@ export const languageProjects = {
         contact: 'c4ai-proindl@usp.br',
         teamId: '5-c76',
         resourceId: '5-c79',
-        teamUrls: [
-          'https://c4ai.inova.usp.br/C4AIrepositorios/Equipes/PROINDL _eng.pdf',
-        ],
         resourceUrls: ['https://conexoesoriginarias.github.io/'],
         detailedText: 'This research challenge explores three key questions:',
       },
@@ -1226,9 +1294,9 @@ export const governanceProjects = {
         subarea: 'governance-micro',
         anchor: 'harpia',
         acronym: 'HarpIA',
-        title: 'Avaliação de Grandes Modelos de Linguagem',
+        title: 'Avaliação de Grandes Modelos de Língua',
         summary:
-          'Plataforma de código aberto dedicada à avaliação de grandes modelos de linguagem (LLMs), com ferramentas para tornar esse processo mais padronizado, reprodutível e transparente.',
+          'Plataforma de código aberto dedicada à avaliação de grandes modelos de língua (LLMs), com ferramentas para tornar esse processo mais padronizado, reprodutível e transparente.',
         focusAreas: [
           {
             title: 'Avaliação humana e automatizada de LLMs',
@@ -1264,7 +1332,7 @@ export const governanceProjects = {
   en: {
     path: '/en/research/',
     sectionTitle: 'AI governance',
-    focus: 'Main research areas',
+    focus: 'Main research topics',
     leadership: 'Leadership',
     contact: 'Contact',
     cards: [

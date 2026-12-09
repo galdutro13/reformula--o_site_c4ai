@@ -149,6 +149,8 @@ Verificar duas colunas em desktop, empilhamento até 800 px na ordem título →
 
 ## Contrato do cabeçalho compartilhado — 14/10/2026
 
+O requisito C16 cobre a permanência do cabeçalho no topo durante a rolagem. Os testes em `tests/e2e/sticky-header.ts` percorrem Sobre/About e artigos com aviso de tradução, exercitam o atalho para o conteúdo, os fragmentos e os controles do menu a 1240 e 1241 px. Em paisagem, verificam a rolagem das opções e o acesso ao controle de fechar. A suíte exerce a navegação com e sem JavaScript.
+
 Este trecho registra a primeira implementação; a revisão posterior descrita em “Revisão das interações do cabeçalho” define o comportamento vigente dos acionadores e a permissão limitada do módulo global. Suas evidências históricas permanecem intactas.
 
 A reorganização autorizada substitui a expectativa portuguesa “Home” por “Início” e a faixa separada de idiomas por três regiões alinhadas em desktop, com idiomas dentro do menu responsivo. Os destinos e as funções anteriores permanecem. O [registro editorial](reformulation/2026-10-14-header/editorial.md) justifica essas alterações; o contrato independente deve exigir `aria-current="page"` nas páginas correspondentes e `aria-current="location"` em Notícias/News para artigos e paginações, preservando a indicação de idioma e as mensagens de tradução ausente.
@@ -205,7 +207,7 @@ A segunda correção reorganiza apresentação, missão/visão e localização s
 
 ## Cartões de liderança de Sobre — 16/10/2026
 
-A alteração autorizada substitui a introdução sobre o Comitê Executivo, os títulos compostos de nome/cargo/afiliação e as seis biografias extensas por uma introdução contextual, campos separados e sínteses verificadas. As fixtures editoriais passam a exigir os novos textos; não se mantém oculto conteúdo antigo com informações conflitantes apenas para satisfazer expectativas anteriores. As seis pessoas, sua ordem, os qualificadores atuação/acting, retratos e três URLs permanecem obrigatórios. O [registro editorial](reformulation/2026-10-16-about-leadership/editorial.md) explica cada decisão e suas fontes.
+A alteração autorizada substitui a introdução sobre o Comitê Executivo, os títulos compostos de nome/cargo/afiliação e as seis biografias extensas por uma introdução contextual, campos separados e sínteses verificadas. As fixtures editoriais passam a exigir os novos textos; não se mantém oculto conteúdo antigo com informações conflitantes apenas para satisfazer expectativas anteriores. As seis pessoas, sua ordem, retratos e três URLs permanecem obrigatórios. A pedido do mantenedor, desde 06/12/2026 os testes exigem “Coordenador de Impacto” e “Impact Coordinator” para João Paulo Veiga. O [registro editorial](reformulation/2026-10-16-about-leadership/editorial.md) explica cada decisão e suas fontes.
 
 Os testes anteriores passam a localizar os nomes como h4 e a avaliar cada grupo de três perfis separadamente. A antiga expectativa global de três colunas acima de 700 px é substituída pelo comportamento solicitado: três a partir de 1100 px, duas entre 701–1099 px e uma até 700 px. O contrato manual adicional verifica hierarquia, cargos, afiliações, biografias, fotos, links, teclado/foco e alinhamentos em sete larguras, nos quatro projetos existentes. Não mudam regras, limites, retries, timeouts, exclusões ou a lista obrigatória de páginas. Resultados reais, capturas e limitações estão no [registro de validação](reformulation/2026-10-16-about-leadership/validation.md).
 
@@ -262,3 +264,35 @@ O plano aprovado substitui as expectativas manuais “Trabalhos anteriores”/�
 O contrato independente acrescenta a fotografia, suas dimensões e seu tratamento visual. O cenário adicional PT/EN verifica uma única imagem local carregada, atributos decorativos e prioritários, `cover`, opacidade, base escura, preenchimento do destaque e ausência de galeria ou script próprio. A publicação temporária exige a imagem nas duas páginas sob `/centro/` e igualdade dos bytes com o arquivo local existente. Não são alterados regras, limites, exclusões, retries, timeouts ou a lista de páginas obrigatórias.
 
 A [etapa de reformulação](reformulation.md#projetos-anteriores-e-foto-de-pesquisas--30102026) registra os resultados reais: qualidade aprovada com 22 testes de configuração e 838 testes de navegador, incluindo oito cenários adicionais PT/EN nos quatro projetos, mantendo o aviso preexistente de complexidade. A conferência adicional passou em 12 combinações de idioma, largura e JavaScript, com 12 capturas revisadas, chegada por teclado e contraste mínimo conservador de 5,42:1. Safari, Firefox, leitores de tela e dispositivos físicos não foram verificados nesta etapa.
+
+## Retirada de Recursos do cabeçalho — 06/12/2026
+
+A retirada solicitada reduz o cabeçalho a quatro opções, dois submenus e três intervalos. Os testes verificam a ausência do rótulo e dos destinos externos, inclusive na variante oculta. As tolerâncias de alinhamento, os tamanhos dos alvos e os testes de interação dos controles restantes permanecem iguais.
+
+## Listas de equipes — 06/12/2026
+
+A pedido do mantenedor, as verificações de URLs de equipe em NLP2, ProIndL e KEML deram lugar à comparação integral dos nomes e da ordem nos cinco projetos com lista nominal. A referência de testes em `tests/e2e/team-requirements.json` vem de uma segunda extração dos PDFs, independente das coleções. Os testes cobrem os IDs, a operação por teclado, a ausência de links e de texto adicional e as omissões aprovadas para KEML, AgriBio, MClimate e OceanML. Os destinos dos recursos continuam sujeitos às verificações anteriores.
+
+Por solicitação do mantenedor, os testes exigem cabeçalhos sem o total e verificam a ausência do aviso de rolagem nos dois idiomas. Preservam a comparação integral dos nomes. Cobrem o limite de dez e onze pessoas, a extração para busca, o agrupamento da HarpIA, o foco, a chegada ao último nome, a saída por Tab e a altura na impressão.
+
+O teste das equipes longas passa a exigir rolagem vertical permanente (`overflow-y: scroll`) e espaço reservado para a barra no Chromium. A aparência em repouso também exige conferência visual, pois a reserva de espaço por si só não garante a exibição do indicador. Sistemas com barras sobrepostas podem controlar a visibilidade da barra nativa.
+
+Em Sobre/About, a partir de 07/12/2026, o teste exige a requisição inicial do mapa sem clique, rolagem ou `Referer`, em PT/EN com e sem JavaScript. O teste bloqueia a rede externa e confere o endereço institucional, o destino da requisição e o título acessível do iframe mesmo quando o provedor está indisponível. A agenda continua com carregamento por clique. Por solicitação do mantenedor, os testes de Sobre/About verificam a ausência do bloco do workshop de 2022 e exigem que somente o mapa inicie uma requisição externa.
+
+## Verificação das seções finais de Sobre/About — 07/12/2026
+
+Os textos e rótulos esperados de Difusão, Contato e Privacidade acompanham a redação dos mockups. As verificações passam a identificar o nome e a afiliação do coordenador no cartão, o endereço em linhas e a legenda do campus com um único link de rota. A expectativa anterior de mapa sem links correspondia ao desenho substituído. A suíte continua exigindo o mesmo local no Google Maps, um único iframe, requisição inicial sem `Referer` e ausência do workshop.
+
+Os testes verificam nos dois idiomas o H2 de Difusão e Contato em relação a Liderança, a ausência de filete, a ordem das três seções, a mudança de duas colunas para uma, os destinos de e-mail e telefone, os alvos de pelo menos 44 px e a navegação por teclado ao perfil. Os cenários fazem parte dos quatro projetos de desktop/celular, com e sem JavaScript. Não houve alteração de limites, exclusões ou regras da suíte.
+
+A revisão editorial de PLN atualiza as referências textuais independentes para a terminologia aprovada em português. Os testes continuam comparando os títulos e trechos esperados, inclusive a grafia original dos nomes oficiais.
+
+A retirada dos contatos dos projetos anteriores substitui as expectativas de e-mail e aviso na KEML por verificações de ausência de links de e-mail, endereços, rótulos e avisos em toda a seção histórica. As verificações de equipes, recursos e contatos dos projetos atuais continuam ativas.
+
+O cenário dos cards históricos verifica os títulos e líderes de cada projeto em português e inglês e a separação entre descrição, divisor, rótulo e nomes. A expectativa de layout acompanha a grade solicitada pelo mantenedor, com duas colunas acima de 700 px, a KEML à esquerda na última linha e uma coluna em telas menores. O cenário roda em computador e celular, com e sem JavaScript. As referências editoriais são independentes dos registros usados para gerar o site.
+
+A referência do parágrafo completo de OceanML em português adota a grafia “aprendizado” do mockup, corrigindo a hifenização “aprendiza-do” da migração. O teste continua exigindo o parágrafo integral.
+
+## Redesign do cabeçalho — 09/12/2026
+
+As medidas de C01, C02 e C04 passam a seguir a revisão aprovada no Figma. Os testes medem a barra de 72/64 px, a largura proporcional do logo de 144/128 px e o centro da navegação em relação à janela, com tolerância de 1 px. Nos dois idiomas, verificam também a diferença entre o traço da página atual e o fundo de 30 px do idioma selecionado, o peso da fonte e o contorno de foco. A varredura dos HTML compilados verifica a barra compartilhada em cada rota, incluindo a 404 e os artigos com aviso de tradução. Continuam valendo as verificações de área clicável, distâncias ópticas, navegação por teclado, âncoras e rolagem.
