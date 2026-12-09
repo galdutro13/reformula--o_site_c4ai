@@ -263,3 +263,7 @@ A implementação segue os [mockups bilíngues ajustados no Figma](https://www.f
 As âncoras do menu e da sede continuam sendo `#difusao` / `#outreach` e `#contato` / `#contact`. O aviso pode ser acessado por `#privacidade` / `#privacy`. O cartão usa o retrato e a identificação de Fernando Osório em Liderança e aponta para `#leadership-fernando-osorio`. Os três contatos por e-mail usam `c4ai@usp.br`; o telefone usa `tel:+551126481695`. A figura mantém o iframe interativo do Google Maps, com carregamento inicial e política `no-referrer`. Sua legenda identifica o campus Butantã e oferece a rota para o endereço do C4AI mesmo se o provedor do mapa estiver indisponível.
 
 Os seis ícones lineares são exportações dos componentes do Figma baseados em Feather v4.29.2. A [licença dos ícones](../public/media/about-icons-LICENSE.txt) acompanha os arquivos distribuídos pelo site.
+
+## Terminologia de PLN em português
+
+Usar “processamento de língua natural”, “modelos de língua”, “grandes modelos de língua” e “língua falada” na redação editorial, inclusive nos metadados. Preservar a grafia dos nomes oficiais e das citações, além de expressões com sentido próprio como “linguagem neutra”.

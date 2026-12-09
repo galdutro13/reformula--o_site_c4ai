@@ -21,7 +21,7 @@ export const homeResearchContent = {
   pt: {
     languages: {
       summary:
-        'Desenvolvimento de recursos linguísticos, modelos computacionais e tecnologias de processamento de linguagem natural para o português e as línguas indígenas brasileiras.',
+        'Desenvolvimento de recursos linguísticos, modelos computacionais e tecnologias de processamento de língua natural para o português e as línguas indígenas brasileiras.',
       label: 'Projetos de pesquisa',
       projects: [
         {

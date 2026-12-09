@@ -22,7 +22,7 @@
         },
         {
           "type": "html",
-          "html": "<p>O objetivo amplo deste desafio de pesquisa tem sido mesclar aprendizado baseado em dados e raciocínio baseado em conhecimento; embora a IA seja agora muito bem-sucedida devido às inovações no aprendizado de máquina, mais atenção deve\nser dada ao raciocínio com garantias formais. A equipe de pesquisa trabalhou em um agente conversacional que combina várias fontes de informação sobre o oceano, olhando tanto para interfaces baseadas na web quanto para interfaces baseadas\nem robôs. Atualmente, um esforço significativo é dedicado à avaliação de modelos de linguagem grandes para obter garantias de factualidade. A equipe também investigou combinações neuro-simbólicas de programação probabilística e redes\nneurais para abordar a argumentação automatizada.</p>"
+          "html": "<p>O objetivo amplo deste desafio de pesquisa tem sido mesclar aprendizado baseado em dados e raciocínio baseado em conhecimento; embora a IA seja agora muito bem-sucedida devido às inovações no aprendizado de máquina, mais atenção deve\nser dada ao raciocínio com garantias formais. A equipe de pesquisa trabalhou em um agente conversacional que combina várias fontes de informação sobre o oceano, olhando tanto para interfaces baseadas na web quanto para interfaces baseadas\nem robôs. Atualmente, um esforço significativo é dedicado à avaliação de grandes modelos de língua para obter garantias de factualidade. A equipe também investigou combinações neuro-simbólicas de programação probabilística e redes\nneurais para abordar a argumentação automatizada.</p>"
         },
         {
           "type": "details",

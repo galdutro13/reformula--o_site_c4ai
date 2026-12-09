@@ -6,13 +6,13 @@ Home e Pesquisas, em PT/EN, passam a comunicar o novo foco autorizado pelo mante
 
 ## Organização adotada
 
-| Linha atual                                                                                                            | Registros associados                                | Âncora nova         |
-| ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------- |
-| Processamento de linguagem natural para as línguas do Brasil / Natural language processing for the languages of Brazil | NLP2 e ProIndL                                      | `languages`         |
-| Governança de IA e avaliação de LLMs / AI governance and LLM evaluation                                                | OBIA@C4AI e KEML                                    | `governance`        |
-| Trabalhos anteriores / Previous research                                                                               | OceanML, MClimate, AI Health e AgriBio, nessa ordem | `previous-research` |
+| Linha atual                                                                                                         | Registros associados                                | Âncora nova         |
+| ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ------------------- |
+| Processamento de língua natural para as línguas do Brasil / Natural language processing for the languages of Brazil | NLP2 e ProIndL                                      | `languages`         |
+| Governança de IA e avaliação de LLMs / AI governance and LLM evaluation                                             | OBIA@C4AI e KEML                                    | `governance`        |
+| Trabalhos anteriores / Previous research                                                                            | OceanML, MClimate, AI Health e AgriBio, nessa ordem | `previous-research` |
 
-As duas primeiras linhas têm sínteses novas e equivalentes nos dois idiomas, limitadas ao foco informado: português, línguas indígenas, governança de IA e avaliação de grandes modelos de linguagem. Elas aparecem com igual importância na Home e no início de Pesquisas. A Home mantém ilustração, acesso a Sobre e destaque de diversidade e inclusão.
+As duas primeiras linhas têm sínteses novas e equivalentes nos dois idiomas, limitadas ao foco informado: português, línguas indígenas, governança de IA e avaliação de grandes modelos de língua. Elas aparecem com igual importância na Home e no início de Pesquisas. A Home mantém ilustração, acesso a Sobre e destaque de diversidade e inclusão.
 
 Os registros detalhados dos oito grupos foram preservados sem alterações, incluindo lideranças, equipes, recursos, contatos e avisos de divergência existentes. A procedência dos dados fica registrada nesta documentação; os avisos de revisão foram removidos da interface por solicitação do mantenedor. Associar OBIA/KEML ao eixo de governança não significa afirmar que todas as atividades históricas de KEML continuam no escopo atual.
 

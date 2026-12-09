@@ -3,8 +3,8 @@
   "translationId": "languages",
   "locale": "pt",
   "anchor": "languages",
-  "title": "Processamento de linguagem natural para as línguas do Brasil",
-  "summary": "Pesquisa em processamento de linguagem natural para o português e as línguas indígenas brasileiras.",
+  "title": "Processamento de língua natural para as línguas do Brasil",
+  "summary": "Pesquisa em processamento de língua natural para o português e as línguas indígenas brasileiras.",
   "groups": ["nlp2-pt", "proindl-pt"],
   "revision": {
     "date": "2026-09-22",

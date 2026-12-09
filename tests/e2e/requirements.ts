@@ -126,13 +126,13 @@ export const requiredPages: RequiredPage[] = [
     heading:
       'Um centro de pesquisa em inteligência artificial avançada no Brasil.',
     description:
-      'O C4AI concentra suas pesquisas em duas linhas: processamento de linguagem natural para as línguas do Brasil, incluindo português e línguas indígenas, e governança de IA, com governança macro (IA e políticas públicas) e micro (implantação e avaliação de IA).',
+      'O C4AI concentra suas pesquisas em duas linhas: processamento de língua natural para as línguas do Brasil, incluindo português e línguas indígenas, e governança de IA, com governança macro (IA e políticas públicas) e micro (implantação e avaliação de IA).',
     pair: '/en/',
   },
   ...principalPages.map((p) => ({
     ...p,
     description: ['/', '/pt/pesquisas/'].includes(p.path)
-      ? 'O C4AI concentra suas pesquisas em duas linhas: processamento de linguagem natural para as línguas do Brasil, incluindo português e línguas indígenas, e governança de IA, com governança macro (IA e políticas públicas) e micro (implantação e avaliação de IA).'
+      ? 'O C4AI concentra suas pesquisas em duas linhas: processamento de língua natural para as línguas do Brasil, incluindo português e línguas indígenas, e governança de IA, com governança macro (IA e políticas públicas) e micro (implantação e avaliação de IA).'
       : ['/en/', '/en/research/'].includes(p.path)
         ? 'C4AI focuses its research on two areas: natural language processing for the languages of Brazil, including Portuguese and Indigenous languages, and AI governance, with macro governance (AI and public policy) and micro governance (AI deployment and evaluation).'
         : p.heading,
@@ -179,9 +179,9 @@ export const requiredPages: RequiredPage[] = [
 // línguas e governança substituem as siglas como headings; os nove registros permanecem.
 export const challenges = {
   pt: [
-    'Processamento de Linguagem Natural para o Português',
+    'Processamento de Língua Natural para o Português',
     'Fortalecimento das Línguas Indígenas Brasileiras com IA',
-    'Avaliação de Grandes Modelos de Linguagem',
+    'Avaliação de Grandes Modelos de Língua',
     'KEML',
     'OceanML',
     'MClimate',
@@ -366,7 +366,7 @@ export const researchSubareas = {
       title: 'Implantação e avaliação de IAs',
       record: 'harpia',
       name: 'HarpIA',
-      projectTitle: 'Avaliação de Grandes Modelos de Linguagem',
+      projectTitle: 'Avaliação de Grandes Modelos de Língua',
     },
   ],
   en: [
@@ -572,10 +572,10 @@ export const homeResearch = {
     title: 'Nossas linhas de pesquisa',
     cards: [
       {
-        title: 'Processamento de linguagem natural para as línguas do Brasil',
+        title: 'Processamento de língua natural para as línguas do Brasil',
         href: '/pt/pesquisas/#languages',
         summary:
-          'Desenvolvimento de recursos linguísticos, modelos computacionais e tecnologias de processamento de linguagem natural para o português e as línguas indígenas brasileiras.',
+          'Desenvolvimento de recursos linguísticos, modelos computacionais e tecnologias de processamento de língua natural para o português e as línguas indígenas brasileiras.',
         navigation: 'Projetos de pesquisa',
         links: [
           {
@@ -683,9 +683,9 @@ export const researchIndex = {
       'Conheça nossas linhas de pesquisa e acesse as áreas temáticas.',
     areas: [
       {
-        title: 'Processamento de linguagem natural para as línguas do Brasil',
+        title: 'Processamento de língua natural para as línguas do Brasil',
         description:
-          'Pesquisa em processamento de linguagem natural para o português e as línguas indígenas brasileiras.',
+          'Pesquisa em processamento de língua natural para o português e as línguas indígenas brasileiras.',
       },
       {
         title: 'Governança de IA',
@@ -1085,12 +1085,12 @@ export const languageProjects = {
       {
         anchor: 'NLP2_B_eng',
         acronym: 'NLP2',
-        title: 'Processamento de Linguagem Natural para o Português',
+        title: 'Processamento de Língua Natural para o Português',
         summary:
           'Desenvolvimento de recursos linguísticos e ferramentas abertas para aprimorar o processamento automático do português brasileiro escrito e falado.',
         focusAreas: [
           'Análise sintática e anotação linguística.',
-          'Construção de corpora e modelos de linguagem.',
+          'Construção de corpora e modelos de língua.',
           'Reconhecimento, síntese e processamento da fala.',
         ],
         leaders: 'Marcelo Finger, Sandra M. Aluísio e Thiago A. S. Pardo.',
@@ -1099,7 +1099,7 @@ export const languageProjects = {
         resourceId: '16252-c53',
         resourceUrls: nlp2ResourceUrls,
         detailedText:
-          'O objetivo deste desafio de pesquisa é reunir dados abertos e ferramentas para habilitar o PLN (Processamento de Linguagem Natural) de alto nível para o português (escrito e falado). O grupo de pesquisa concentrou-se em:',
+          'O objetivo deste desafio de pesquisa é reunir dados abertos e ferramentas para habilitar o PLN (Processamento de Língua Natural) de alto nível para o português (escrito e falado). O grupo de pesquisa concentrou-se em:',
       },
       {
         anchor: 'ProIndL_B_eng',
@@ -1236,9 +1236,9 @@ export const governanceProjects = {
         subarea: 'governance-micro',
         anchor: 'harpia',
         acronym: 'HarpIA',
-        title: 'Avaliação de Grandes Modelos de Linguagem',
+        title: 'Avaliação de Grandes Modelos de Língua',
         summary:
-          'Plataforma de código aberto dedicada à avaliação de grandes modelos de linguagem (LLMs), com ferramentas para tornar esse processo mais padronizado, reprodutível e transparente.',
+          'Plataforma de código aberto dedicada à avaliação de grandes modelos de língua (LLMs), com ferramentas para tornar esse processo mais padronizado, reprodutível e transparente.',
         focusAreas: [
           {
             title: 'Avaliação humana e automatizada de LLMs',

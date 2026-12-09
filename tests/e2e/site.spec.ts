@@ -397,7 +397,7 @@ for (const scenario of [
     home: '/',
     research: '/pt/pesquisas/',
     titles: [
-      'Processamento de linguagem natural para as línguas do Brasil',
+      'Processamento de língua natural para as línguas do Brasil',
       'Governança de IA',
     ],
     history: 'Projetos anteriores',

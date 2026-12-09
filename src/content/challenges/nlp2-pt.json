@@ -8,19 +8,19 @@
   "blocks": [
     {
       "type": "html",
-      "html": "<p>O objetivo deste desafio de pesquisa é reunir dados abertos e ferramentas para habilitar o PLN (Processamento de Linguagem Natural) de alto nível para o português (escrito e falado). O grupo de pesquisa concentrou-se em:</p>"
+      "html": "<p>O objetivo deste desafio de pesquisa é reunir dados abertos e ferramentas para habilitar o PLN (Processamento de Língua Natural) de alto nível para o português (escrito e falado). O grupo de pesquisa concentrou-se em:</p>"
     },
     {
       "type": "html",
-      "html": "<ul>\n<li>\n\n \n uma perspectiva sintática, um corpus multigênero de textos sintaticamente anotados para construir modelos robustos de marcação e análise;\n\n\n\n\n\n</li>\n<li>\n\n\n uma perspectiva linguística e computacional, um corpus geral do português brasileiro que pode servir, entre outras coisas, como base para modelos fundamentais; e\n\n\n\n\n\n</li>\n<li>\n\n\n para a linguagem falada, corpora multitarefa para reconhecimento de fala, síntese de múltiplos falantes, identificação de locutores e clonagem de voz. As aplicações incluem tarefas relacionadas à análise de sentimentos, extração e categorização de aspectos de opiniões e detecção de notícias falsas.\n\n\n\n\n\n\n</li>\n</ul>"
+      "html": "<ul>\n<li>\n\n \n uma perspectiva sintática, um corpus multigênero de textos sintaticamente anotados para construir modelos robustos de marcação e análise;\n\n\n\n\n\n</li>\n<li>\n\n\n uma perspectiva linguística e computacional, um corpus geral do português brasileiro que pode servir, entre outras coisas, como base para modelos fundamentais; e\n\n\n\n\n\n</li>\n<li>\n\n\n para a língua falada, corpora multitarefa para reconhecimento de fala, síntese de múltiplos falantes, identificação de locutores e clonagem de voz. As aplicações incluem tarefas relacionadas à análise de sentimentos, extração e categorização de aspectos de opiniões e detecção de notícias falsas.\n\n\n\n\n\n\n</li>\n</ul>"
     }
   ],
   "overview": {
-    "title": "Processamento de Linguagem Natural para o Português",
+    "title": "Processamento de Língua Natural para o Português",
     "summary": "Desenvolvimento de recursos linguísticos e ferramentas abertas para aprimorar o processamento automático do português brasileiro escrito e falado.",
     "focusAreas": [
       "Análise sintática e anotação linguística.",
-      "Construção de corpora e modelos de linguagem.",
+      "Construção de corpora e modelos de língua.",
       "Reconhecimento, síntese e processamento da fala."
     ],
     "leadership": "Marcelo Finger, Sandra M. Aluísio e Thiago A. S. Pardo.",
