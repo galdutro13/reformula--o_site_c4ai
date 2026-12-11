@@ -1,16 +1,17 @@
 .research-sections {
-  margin-bottom: 1.5rem;
+  margin-bottom: var(--space-3);
 }
 
 .research-index-title {
   margin: 0 0 0.4rem;
   font-size: 1.8rem;
+  line-height: 1.2;
   font-weight: 700;
 }
 
 .research-index-introduction {
   color: var(--color-muted);
-  margin-bottom: 1.25rem;
+  margin-bottom: var(--ds-space-20);
 }
 
 .research-index-lines,
@@ -24,20 +25,22 @@
 .research-index-lines {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(2rem, 3vw, 3rem);
+  gap: var(--space-5);
 }
 
 .research-index-card {
   display: flex;
-  gap: 1.25rem;
+  gap: var(--ds-space-20);
   min-width: 0;
-  padding: 1.5rem;
+  padding: var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--color-background);
 }
 
 .research-index-icon {
+  --icon-size: 1.75rem;
+
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -45,7 +48,7 @@
   height: 3.5rem;
   border-radius: 50%;
   color: var(--color-accent);
-  background: #edf3f3;
+  background: var(--ds-bg-highlight);
 }
 
 .research-index-content {
@@ -53,26 +56,27 @@
 }
 
 .research-index-content h3 {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-1);
   font-size: 1.375rem;
   font-weight: 700;
   line-height: 1.3;
 }
 
 .research-index-content p {
-  margin-bottom: 0.9rem;
+  margin-bottom: var(--space-1);
   color: var(--color-muted);
   font-size: 1rem;
 }
 
 .research-index-links {
   display: grid;
-  gap: 0.65rem;
+  gap: var(--ds-space-4);
 }
 
 .research-sections a {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
+  min-height: 2.25rem;
   gap: 0.6rem;
   font-size: 1rem;
   text-decoration: none;
@@ -93,17 +97,17 @@
 
 .research-index-history {
   border-top: 1px solid var(--color-border);
-  padding-top: 1.25rem;
-  margin-top: 1.25rem;
+  padding-top: var(--ds-space-20);
+  margin-top: var(--ds-space-20);
 }
 
 .research-index-history > li {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  padding: 1.25rem 1.5rem;
+  gap: var(--ds-space-20);
+  padding: var(--ds-space-20) var(--space-3);
   border-radius: var(--radius);
-  background: #f4f7f7;
+  background: var(--ds-bg-history);
 }
 
 .research-index-history .research-index-content {
@@ -119,9 +123,13 @@
 }
 
 @media (width <= 800px) {
+  .research-sections a {
+    min-height: var(--ds-target);
+  }
+
   .research-index-lines {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
+    gap: var(--space-2);
   }
 
   .research-index-history > li {
@@ -141,12 +149,12 @@
 
   .research-index-card,
   .research-index-history > li {
-    padding: 1.25rem;
+    padding: var(--ds-space-20);
   }
 
   .research-index-history > li {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
+    gap: var(--ds-space-12);
   }
 
   .research-index-history > li > a {

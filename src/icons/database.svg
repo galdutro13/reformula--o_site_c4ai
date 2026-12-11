@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Desenho &#194;&#183; Base de dados">
+<path id="Abertura da base" d="M4 5.75C4 3.95 7.6 2.5 12 2.5C16.4 2.5 20 3.95 20 5.75C20 7.55 16.4 9 12 9C7.6 9 4 7.55 4 5.75Z" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#20545C"/>
+<path id="Corpo e camadas" d="M4 5.75V18.25C4 20.05 7.6 21.5 12 21.5C16.4 21.5 20 20.05 20 18.25V5.75M4 12C4 13.8 7.6 15.25 12 15.25C16.4 15.25 20 13.8 20 12" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#20545C"/>
+</g>
+</svg>

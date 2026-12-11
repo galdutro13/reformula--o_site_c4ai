@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import Media from './Media.astro';
 import { aboutOverviewContent } from '../content/about-overview';
 import { pagePath } from '../i18n/routes';
@@ -25,9 +26,7 @@ const copy = aboutOverviewContent[locale];
       <details class="about-institution-details" id="about-details">
         <summary>
           <span>{copy.moreLabel}</span>
-          <span class="about-details-arrow" aria-hidden="true">
-            →
-          </span>
+          <Icon kind="chevron" />
         </summary>
         <div class="about-institution-body">
           <p>{copy.details}</p>
@@ -47,29 +46,7 @@ const copy = aboutOverviewContent[locale];
         aria-labelledby={`about-principle-${index}-title`}
       >
         <span class="about-principle-icon" aria-hidden="true">
-          <svg
-            viewBox="0 0 24 24"
-            width="26"
-            height="26"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            focusable="false"
-          >
-            {index === 0 ? (
-              <>
-                <circle cx="11" cy="13" r="9" />
-                <circle cx="11" cy="13" r="5" />
-                <path d="m11 13 9-10m-4 0h4v4" />
-              </>
-            ) : (
-              <>
-                <path d="M4 13h3v8H4Zm7-6h3v14h-3Zm7-5h3v19h-3Z" />
-              </>
-            )}
-          </svg>
+          <Icon kind={index === 0 ? 'mission' : 'vision'} />
         </span>
         <div>
           <h3 id={`about-principle-${index}-title`}>{principle.title}</h3>
@@ -92,7 +69,7 @@ const copy = aboutOverviewContent[locale];
         href={`${pagePath('about', locale)}#${copy.location.contactAnchor}`}
       >
         <span>{copy.location.action}</span>
-        <span aria-hidden="true">→</span>
+        <Icon kind="arrow" />
       </a>
     </div>
     <Media

@@ -1,0 +1,152 @@
+/* O recorte dos vetores menores conserva o espaço óptico da grade de 24 px. */
+.icon {
+  display: inline-block;
+  flex: none;
+  width: var(--icon-size, 1.5rem);
+  height: var(--icon-size, 1.5rem);
+  vertical-align: middle;
+  background-color: currentcolor;
+  mask: var(--icon-source) center / var(--icon-ink, contain) no-repeat;
+  forced-color-adjust: preserve-parent-color;
+}
+
+.icon-arrow {
+  --icon-source: url('../icons/arrow.svg?no-inline');
+  --icon-ink: 75% auto;
+}
+
+.icon-chevron {
+  --icon-source: url('../icons/chevron.svg?no-inline');
+}
+
+.icon-menu {
+  --icon-source: url('../icons/menu.svg?no-inline');
+  --icon-ink: 83.333% auto;
+}
+
+.icon-close {
+  --icon-source: url('../icons/close.svg?no-inline');
+  --icon-ink: 66.667% auto;
+}
+
+.icon-mail {
+  --icon-source: url('../icons/mail.svg?no-inline');
+  --icon-ink: 86.458% auto;
+}
+
+.icon-phone {
+  --icon-source: url('../icons/phone.svg?no-inline');
+  --icon-ink: 85.625% auto;
+}
+
+.icon-location {
+  --icon-source: url('../icons/location.svg?no-inline');
+  --icon-ink: 73.958% auto;
+}
+
+.icon-directions {
+  --icon-source: url('../icons/directions.svg?no-inline');
+  --icon-ink: 62.5% auto;
+}
+
+.icon-mission {
+  --icon-source: url('../icons/mission.svg?no-inline');
+}
+
+.icon-vision {
+  --icon-source: url('../icons/vision.svg?no-inline');
+}
+
+.icon-language {
+  --icon-source: url('../icons/language.svg?no-inline');
+}
+
+.icon-governance {
+  --icon-source: url('../icons/governance.svg?no-inline');
+}
+
+.icon-video {
+  --icon-source: url('../icons/video.svg?no-inline');
+}
+
+.icon-gallery {
+  --icon-source: url('../icons/gallery.svg?no-inline');
+}
+
+.icon-document {
+  --icon-source: url('../icons/research-paper.svg?no-inline');
+}
+
+.icon-scales {
+  --icon-source: url('../icons/scales.svg?no-inline');
+}
+
+.icon-folder {
+  --icon-source: url('../icons/folder.svg?no-inline');
+}
+
+.icon-privacy {
+  --icon-source: url('../icons/privacy.svg?no-inline');
+  --icon-ink: 73.958% auto;
+}
+
+.icon-nlp2 {
+  --icon-source: url('../icons/nlp2.svg?no-inline');
+}
+
+.icon-proindl {
+  --icon-source: url('../icons/proindl.svg?no-inline');
+}
+
+.icon-obia {
+  --icon-source: url('../icons/obia.svg?no-inline');
+}
+
+.icon-harpia {
+  --icon-source: url('../icons/harpia.svg?no-inline');
+}
+
+.icon-database {
+  --icon-source: url('../icons/database.svg?no-inline');
+}
+
+.icon-sound {
+  --icon-source: url('../icons/speech.svg?no-inline');
+}
+
+.icon-book {
+  --icon-source: url('../icons/book.svg?no-inline');
+}
+
+.icon-tools {
+  --icon-source: url('../icons/tools.svg?no-inline');
+}
+
+.icon-people {
+  --icon-source: url('../icons/team.svg?no-inline');
+}
+
+.icon-observation {
+  --icon-source: url('../icons/observation.svg?no-inline');
+}
+
+.icon-chart {
+  --icon-source: url('../icons/indicators.svg?no-inline');
+}
+
+.icon-modules {
+  --icon-source: url('../icons/modules.svg?no-inline');
+}
+
+.icon:is(.icon-nlp2, .icon-proindl, .icon-obia, .icon-harpia) {
+  mask: none;
+  background: var(--icon-source) center / contain no-repeat;
+}
+
+summary .icon-chevron {
+  transition: transform 150ms ease;
+}
+
+details[open] > summary .icon-chevron {
+  transform: rotate(180deg);
+}

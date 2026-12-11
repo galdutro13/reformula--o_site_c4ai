@@ -16,4 +16,101 @@
   --space-6: 5rem;
   --content-width: 76rem;
   --radius: 0.25rem;
+
+  /* Papéis do Design System Web. A escala original continua disponível. */
+  --ds-bg-info: #f1f7f8;
+  --ds-bg-project: #f2f7f7;
+  --ds-bg-obia: #eef6f8;
+  --ds-bg-harpia: #eef6f2;
+  --ds-badge-obia: #dceef4;
+  --ds-badge-harpia: #dceee7;
+  --ds-photo-overlay: linear-gradient(
+    90deg,
+    #0c373ff7,
+    #0c373fe8 58%,
+    #0c373f8f
+  );
+  --ds-bg-promo-secondary: #306d7d;
+  --ds-bg-promo-tertiary: #367d7e;
+  --ds-link-shadow: 0 0 0 3px #347e8b25;
+  --ds-bg-inverse: #173f46;
+  --ds-text-inverse: #d5e8e8;
+  --ds-action-photo: #087687;
+  --ds-action-photo-hover: #005b69;
+  --ds-action-photo-pressed: #004a55;
+  --ds-bg-highlight: #edf3f3;
+  --ds-bg-destination: #f8fbfc;
+  --ds-bg-hover: #e1eef0;
+  --ds-bg-pressed: #d7ebed;
+  --ds-bg-history: #f4f7f7;
+  --ds-bg-archive: #eaf3f3;
+  --ds-bg-icon: #d9eaed;
+  --ds-border-info: #cfe0e3;
+  --ds-border-control: #778d90;
+  --ds-border-destination: #d8e6e8;
+  --ds-border-record: #c8d8da;
+  --ds-home-grid: #8bff56;
+  --ds-focus-inverse: var(--color-background);
+  --ds-focus-width: 3px;
+  --ds-focus-gap: 4px;
+  --ds-space-4: 0.25rem;
+  --ds-space-12: 0.75rem;
+  --ds-space-20: 1.25rem;
+  --ds-space-28: 1.75rem;
+  --ds-radius-info: 0.5rem;
+  --ds-radius-icon: 0.75rem;
+  --ds-page-gutter: var(--space-3);
+  --ds-reading-width: 50rem;
+  --ds-section-space: 2.5rem;
+  --ds-opening-space: var(--space-5);
+  --ds-target: 2.75rem;
+  --ds-cta-height: 3rem;
+  --ds-type-opening: 3rem;
+  --ds-line-opening: 3.5rem;
+  --ds-type-home: 2.5rem;
+  --ds-line-home: 3rem;
+  --ds-type-section: 2.25rem;
+  --ds-line-section: 2.75rem;
+  --ds-type-card: 1.5rem;
+  --ds-line-card: 2rem;
+  --ds-type-project: 1.5rem;
+  --ds-line-project: 2rem;
+  --ds-type-intro: 1.25rem;
+  --ds-line-intro: 1.875rem;
+  --ds-type-body: 1rem;
+  --ds-line-body: 1.625rem;
+  --ds-line-compact: 1.5rem;
+  --ds-type-meta: 0.875rem;
+  --ds-line-meta: 1.25rem;
+  --ds-type-label: 0.75rem;
+  --ds-line-label: 1.125rem;
+}
+
+@media (width <= 760px) {
+  :root {
+    --ds-photo-overlay: linear-gradient(
+      90deg,
+      #0c373ff7,
+      #0c373fe8 58%,
+      #0c373fcc
+    );
+    --ds-type-opening: 2rem;
+    --ds-line-opening: 2.375rem;
+    --ds-type-home: 2rem;
+    --ds-line-home: 2.375rem;
+    --ds-type-section: 1.75rem;
+    --ds-line-section: 2.125rem;
+    --ds-type-card: 1.25rem;
+    --ds-line-card: 1.625rem;
+    --ds-type-intro: var(--ds-type-body);
+    --ds-line-intro: var(--ds-line-compact);
+    --ds-opening-space: var(--space-4);
+    --ds-section-space: var(--space-3);
+  }
+}
+
+@media (width <= 600px) {
+  :root {
+    --ds-page-gutter: var(--space-2);
+  }
 }

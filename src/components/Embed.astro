@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import type { Locale } from '../i18n/ui';
 import { labels } from '../i18n/navigation';
 interface Props {
@@ -28,7 +29,7 @@ const allowed = [
 >
   <p>
     <a href={url}>
-      {label} — {t.open} ↗
+      {label} — {t.open} <Icon kind="directions" />
     </a>
   </p>
   {allowed && (

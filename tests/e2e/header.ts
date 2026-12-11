@@ -95,7 +95,10 @@ async function assertHeaderDimensions(header: Locator, desktop: boolean) {
     expect(Math.abs(center - geometry.viewport / 2)).toBeLessThanOrEqual(1);
     expect(geometry.language.right).toBe(geometry.inner.right);
   } else {
-    const icon = header.locator('.mobile-menu-button img:visible');
+    const icon = header.locator('.mobile-menu-button .icon:visible');
+    await expect(icon).toHaveCount(1);
+    await expect(icon).toHaveAttribute('aria-hidden', 'true');
+    await expect(icon).toHaveCSS('mask-image', /url\(.*(?:menu|close).*\.svg/);
     await expect(icon).toHaveCSS('width', '16px');
     await expect(icon).toHaveCSS('height', '16px');
     expect(geometry.menu.x).toBeGreaterThan(geometry.logo.right);
@@ -198,8 +201,8 @@ async function assertDesktopMenuSpacing(navigation: Locator) {
   });
   expect(geometry.gaps).toHaveLength(3);
   for (const gap of geometry.gaps) {
-    expect(gap).toBeGreaterThanOrEqual(39);
-    expect(gap).toBeLessThanOrEqual(41);
+    expect(gap).toBeGreaterThanOrEqual(31);
+    expect(gap).toBeLessThanOrEqual(33);
   }
   expect(Math.max(...geometry.gaps) - Math.min(...geometry.gaps)).toBeLessThan(
     1,
@@ -345,15 +348,16 @@ for (const locale of ['pt', 'en'] as const) {
         exact: true,
       });
       await expect(current).toHaveAttribute('aria-current', 'page');
-      await expect(current).toHaveCSS('font-size', '14px');
+      await expect(current).toHaveCSS('font-size', '16px');
       await expect(current).toHaveCSS('font-weight', '600');
       await expect(current).toHaveCSS('text-decoration-line', 'none');
       await expect(alternate).toHaveCSS('font-weight', '400');
+      await expect(alternate).toHaveCSS('color', 'rgb(32, 84, 92)');
       const chip = current.locator('span');
       await expect(chip).toHaveCSS('background-color', 'rgb(237, 243, 243)');
       await expect(chip).toHaveCSS('border-radius', '4px');
-      await expect(chip).toHaveCSS('padding-inline', '10px');
-      expect((await chip.boundingBox())!.height).toBe(30);
+      await expect(chip).toHaveCSS('padding-inline', '12px');
+      expect((await chip.boundingBox())!.height).toBe(44);
       for (const link of [current, alternate]) {
         await link.focus();
         await expect(link).toHaveCSS('outline-style', 'solid');

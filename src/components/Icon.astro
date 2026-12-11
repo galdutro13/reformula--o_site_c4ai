@@ -1,0 +1,45 @@
+---
+import '../styles/icons.css';
+
+// O rótulo acessível vem sempre do texto do controle ou título.
+interface Props {
+  kind:
+    | 'arrow'
+    | 'chevron'
+    | 'menu'
+    | 'close'
+    | 'mail'
+    | 'phone'
+    | 'location'
+    | 'directions'
+    | 'mission'
+    | 'vision'
+    | 'language'
+    | 'governance'
+    | 'video'
+    | 'gallery'
+    | 'document'
+    | 'scales'
+    | 'folder'
+    | 'privacy'
+    | 'nlp2'
+    | 'proindl'
+    | 'obia'
+    | 'harpia'
+    | 'database'
+    | 'sound'
+    | 'book'
+    | 'tools'
+    | 'people'
+    | 'observation'
+    | 'chart'
+    | 'modules';
+  class?: string;
+}
+const { kind } = Astro.props;
+---
+
+<span
+  class:list={['icon', 'icon-' + kind, Astro.props.class]}
+  aria-hidden="true"
+></span>

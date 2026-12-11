@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Desenho &#194;&#183; Indicadores">
+<path id="Base de refer&#195;&#170;ncia" d="M2.5 21H21.5" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#20545C"/>
+<path id="Colunas de resultado" d="M4 17.5V10.5H6.75V17.5H4ZM10.625 17.5V3H13.375V17.5H10.625ZM17.25 17.5V7.5H20V17.5H17.25Z" fill="#20545C"/>
+</g>
+</svg>

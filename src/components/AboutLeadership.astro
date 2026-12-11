@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import Media from './Media.astro';
 import { aboutLeadershipContent } from '../content/about-leadership';
 import type { Locale } from '../i18n/ui';
@@ -48,7 +49,7 @@ const copy = aboutLeadershipContent[locale];
             {'link' in profile && (
               <a class="leadership-card-link" href={profile.link.href}>
                 <span>{profile.link.label}</span>
-                <span aria-hidden="true">↗</span>
+                <Icon kind="directions" />
               </a>
             )}
           </article>

@@ -9,7 +9,6 @@ interface Activity {
 }
 
 interface AboutIntro {
-  eyebrow: string;
   action: string;
   activitiesTitle: string;
   activities: Activity[];
@@ -18,7 +17,6 @@ interface AboutIntro {
 // Redesign de 15/10/2026; marca e galeria do flickr revisadas em 30/10/2026.
 export const aboutIntroContent = {
   pt: {
-    eyebrow: 'C4AI — USP',
     action: 'Conheça nossas pesquisas',
     activitiesTitle: 'Acompanhe nossas atividades',
     activities: [
@@ -41,7 +39,6 @@ export const aboutIntroContent = {
     ],
   },
   en: {
-    eyebrow: 'C4AI — USP',
     action: 'Explore our research',
     activitiesTitle: 'Follow our activities',
     activities: [

@@ -1,7 +1,8 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import {
+  type RequiredPage,
   requiredPages,
   principalPages,
   challenges,
@@ -13,6 +14,7 @@ import {
 } from './requirements';
 import editorial from './editorial-requirements.json' with { type: 'json' };
 import articleRequirements from './article-requirements.json' with { type: 'json' };
+import { assertPublication } from './design-system';
 import newsOrder from './news-order.json' with { type: 'json' };
 import { assertSharedEditorial } from './editorial-update';
 import './news-archive';
@@ -39,6 +41,38 @@ test.beforeEach(async ({ page }) => {
       : route.abort(),
   );
 });
+async function assertCanonicalLinks(
+  page: Page,
+  required: RequiredPage,
+  canonical: string,
+) {
+  if (required.path === '/404.html') {
+    await expect(
+      page.locator('link[rel="canonical"],link[rel="alternate"]'),
+    ).toHaveCount(0);
+    await expect(page.locator('main [lang="en"]').first()).toBeVisible();
+  } else {
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      origin + canonical,
+    );
+    await expect(page.locator('link[rel="alternate"]')).toHaveCount(
+      required.pair ? 3 : 0,
+    );
+    if (required.pair) {
+      const pt = required.lang === 'pt-BR' ? canonical : required.pair;
+      const en = required.lang === 'en' ? required.path : required.pair;
+      for (const [lang, path] of Object.entries({
+        'pt-BR': pt,
+        en,
+        'x-default': '/',
+      }))
+        await expect(
+          page.locator(`link[rel="alternate"][hreflang="${lang}"]`),
+        ).toHaveAttribute('href', origin + path);
+    }
+  }
+}
 for (const required of requiredPages) {
   const canonical = required.canonical ?? required.path;
   test(`${required.path}: conteúdo, metadados e estrutura`, async ({
@@ -74,41 +108,14 @@ for (const required of requiredPages) {
       'content',
       'noindex, nofollow',
     );
-    if (required.path === '/404.html') {
-      await expect(
-        page.locator('link[rel="canonical"],link[rel="alternate"]'),
-      ).toHaveCount(0);
-      await expect(page.locator('main [lang="en"]').first()).toBeVisible();
-    } else {
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-        'href',
-        origin + canonical,
-      );
-      await expect(page.locator('link[rel="alternate"]')).toHaveCount(
-        required.pair ? 3 : 0,
-      );
-      if (required.pair) {
-        const pt = required.lang === 'pt-BR' ? canonical : required.pair;
-        const en = required.lang === 'en' ? required.path : required.pair;
-        for (const [lang, path] of Object.entries({
-          'pt-BR': pt,
-          en,
-          'x-default': '/',
-        }))
-          await expect(
-            page.locator(`link[rel="alternate"][hreflang="${lang}"]`),
-          ).toHaveAttribute('href', origin + path);
-      }
-    }
+    await assertCanonicalLinks(page, required, canonical);
     await assertSharedEditorial(page, required.lang);
     const article = articleRequirements.find((a) => a.path === required.path);
     if (article) {
       await expect(page.locator('.article-heading')).toContainText(
         article.author,
       );
-      await expect(page.locator('.article-heading time')).toHaveText(
-        article.dateLabel,
-      );
+      await assertPublication(page, article.dateLabel);
     }
     const expected = editorial.find((e) => e.path === canonical);
     if (expected) {

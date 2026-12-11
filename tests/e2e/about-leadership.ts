@@ -188,7 +188,11 @@ for (const locale of ['pt', 'en'] as const) {
           exact: true,
         });
         await expect(link).toHaveAttribute('href', expected.link.href);
-        await expect(link.locator('[aria-hidden="true"]')).toHaveText('↗');
+        const external = link.locator('.icon-directions[aria-hidden="true"]');
+        await expect(external).toHaveCount(1);
+        await expect(external).toBeVisible();
+        await expect(external).toHaveCSS('mask-image', /directions\..*\.svg/);
+        await expect(external).toHaveJSProperty('tabIndex', -1);
       } else {
         await expect(card.getByRole('link')).toHaveCount(0);
       }

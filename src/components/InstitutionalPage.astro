@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Content from './Content.astro';
 import ResearchFocus from './ResearchFocus.astro';
@@ -40,11 +41,6 @@ const about = pageId === 'about';
       )}
       <div class="container hero-inner">
         <div class:list={{ 'home-hero-copy': home, 'about-hero-copy': about }}>
-          {about && (
-            <p class="about-hero-eyebrow">
-              {aboutIntroContent[locale].eyebrow}
-            </p>
-          )}
           <h1 lang={entry.titleLang}>{entry.title}</h1>
           <Content blocks={entry.heroBlocks} locale={locale} />
           {home && (
@@ -55,9 +51,7 @@ const about = pageId === 'about';
               <span>
                 {locale === 'pt' ? 'Conheça o C4AI' : 'Discover C4AI'}
               </span>
-              <span class="home-hero-arrow" aria-hidden="true">
-                →
-              </span>
+              <Icon kind="arrow" class="home-hero-arrow" />
             </a>
           )}
           {about && (
@@ -66,7 +60,7 @@ const about = pageId === 'about';
               href={pagePath('research', locale)}
             >
               <span>{aboutIntroContent[locale].action}</span>
-              <span aria-hidden="true">→</span>
+              <Icon kind="arrow" />
             </a>
           )}
         </div>

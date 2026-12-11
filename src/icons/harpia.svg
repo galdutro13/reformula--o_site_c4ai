@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Projeto compacto/HarpIA">
+<path id="Crista e perfil da harpia" d="M3.5 19.5C1.15 15.65 2.85 11.1 7.95 10.45C10.15 7.15 13.2 6.1 16.7 6C18.3 5.1 19.65 3.65 20.6 1.4C22.2 2.65 22.6 4.65 22.1 6.45C24.2 5.55 25.65 4.25 26.65 3.15C27.6 5.5 27 8.3 25.6 10.1L29.8 9C29.55 11.35 28.1 13.4 26.4 14.75L29.35 15.3C28.2 17.6 26.7 19.4 25.75 20.9V29.15H18V23.95L22 19.95V15H19.85V19L15.75 23.1V29.15H5.05L11.3 22.55L7.25 23.3L13.85 16.15H8.55C5.65 16.15 4.05 17.15 3.5 19.5ZM10.1 10.1C12.65 9.95 15.4 10 18.35 10.4L15.6 13.15C13.2 13.8 11.45 12.45 10.1 10.1Z" fill-rule="evenodd" clip-rule="evenodd" fill="#20545C"/>
+<path id="Terminal do circuito" d="M18.6 15C18.6 13.7298 19.6298 12.7 20.9 12.7C22.1702 12.7 23.2 13.7298 23.2 15C23.2 16.2702 22.1702 17.3 20.9 17.3C19.6298 17.3 18.6 16.2702 18.6 15Z" fill-rule="evenodd" clip-rule="evenodd" fill="#588E85"/>
+<path id="Penas do peito" d="M5.05 29.15L11.3 22.55L7.25 23.3L13.85 16.15H17.7V18L13.6 22.1V29.15H5.05Z" fill-rule="evenodd" clip-rule="evenodd" fill="#588E85"/>
+</g>
+</svg>

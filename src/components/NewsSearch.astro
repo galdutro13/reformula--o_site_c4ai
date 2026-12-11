@@ -3,16 +3,15 @@ import { getEntry } from 'astro:content';
 import { searchSegments, type SearchItem } from '../search/segments';
 import { articles } from '../content/editorial';
 import { contentUrl } from '../i18n/routes';
+import { newsCopy } from '../i18n/news';
 import { labels } from '../i18n/navigation';
 import type { Locale } from '../i18n/ui';
 interface Props {
   locale: Locale;
-  label?: string;
-  placeholder?: string;
-  clearLabel?: string;
 }
 const { locale } = Astro.props;
 const t = labels[locale];
+const copy = newsCopy[locale];
 const all = await articles(locale);
 const index: SearchItem[] = await Promise.all(
   all.map(async (a) => ({
@@ -28,20 +27,18 @@ const index: SearchItem[] = await Promise.all(
 ---
 
 <div class="news-search" data-news-search>
-  <label for="news-query">{Astro.props.label ?? t.search}</label>
+  <label for="news-query">{copy.search}</label>
   <div class="news-query-controls">
     <input
       id="news-query"
       type="search"
-      placeholder={Astro.props.placeholder}
+      placeholder={copy.query}
       disabled
       autocomplete="off"
     />
-    {Astro.props.clearLabel && (
-      <button type="button" class="clear-query" hidden>
-        {Astro.props.clearLabel}
-      </button>
-    )}
+    <button type="button" class="clear-query" hidden>
+      {locale === 'pt' ? 'Limpar busca' : 'Clear search'}
+    </button>
   </div>
   <p class="search-status" role="status" aria-live="polite"></p>
   <script

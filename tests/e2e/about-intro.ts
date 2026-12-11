@@ -102,12 +102,9 @@ async function assertIntroLayout(page: Page, width: number, height: number) {
     expect(second.y).toBeGreaterThan(first.bottom);
   }
   if (width >= 1280) {
-    expect(geometry.hero.height).toBeGreaterThanOrEqual(400);
-    expect(geometry.hero.height).toBeLessThanOrEqual(520);
-    expect(geometry.titleSize).toBeGreaterThanOrEqual(44);
-    expect(geometry.titleSize).toBeLessThanOrEqual(52);
-    expect(geometry.descriptionSize).toBeGreaterThanOrEqual(18);
-    expect(geometry.descriptionSize).toBeLessThanOrEqual(22);
+    expect(geometry.hero.height).toBe(348);
+    expect(geometry.titleSize).toBe(48);
+    expect(geometry.descriptionSize).toBe(20);
     expect(geometry.institution.y).toBeLessThan(900);
   }
   expect(
@@ -127,9 +124,11 @@ for (const locale of ['pt', 'en'] as const) {
   }) => {
     await page.goto(required.path);
     const hero = page.locator('.page-about .page-hero');
-    await expect(hero.locator('.about-hero-eyebrow')).toHaveText(
-      required.eyebrow,
+    await expect(hero).not.toContainText(required.removedEyebrow);
+    await expect(hero.locator('.about-hero-copy > h1:first-child')).toHaveCount(
+      1,
     );
+    await expect(page.locator('#about-2')).toContainText('USP');
     const heading = hero.getByRole('heading', { level: 1 });
     await expect(heading).toHaveText(required.title);
     expect(
@@ -173,14 +172,20 @@ for (const locale of ['pt', 'en'] as const) {
       await expect(link.locator('span').first()).toHaveText(expected.action);
       await expect(link).toHaveAttribute('href', expected.href);
       await expect(card.getByRole('link')).toHaveCount(1);
-      const icon = card.locator('svg');
+      const icon = card.locator('.about-activity-icon .icon');
       await expect(icon).toHaveCount(1);
       expect(
         await icon.evaluate((el) =>
           Boolean(el.closest('[aria-hidden="true"]')),
         ),
       ).toBe(true);
-      await expect(icon).toHaveAttribute('focusable', 'false');
+      await expect(icon).toHaveCSS(
+        'mask-image',
+        index === 0 ? /video\..*\.svg/ : /gallery\..*\.svg/,
+      );
+      expect(await icon.evaluate((el) => (el as HTMLElement).tabIndex)).toBe(
+        -1,
+      );
       await expect(link.locator('[aria-hidden="true"]')).toHaveCount(1);
     }
     expect(

@@ -43,6 +43,8 @@ Não é preciso criar `.env` para desenvolver ou executar `quality`. Para prepar
 
 ## Organização
 
+O [guia do Design System Web](docs/design-system.md) relaciona os componentes do Figma aos arquivos Astro e CSS, incluindo as escalas tipográficas, o uso de SVGs e os pontos de mudança de layout.
+
 | Local                                          | Responsabilidade                                                         |
 | ---------------------------------------------- | ------------------------------------------------------------------------ |
 | `src/pages/pt/`, `src/pages/en/`               | Entradas das páginas localizadas                                         |

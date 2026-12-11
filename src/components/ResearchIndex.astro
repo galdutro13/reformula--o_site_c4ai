@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import type { CollectionEntry } from 'astro:content';
 import type { Locale } from '../i18n/ui';
 
@@ -42,29 +43,9 @@ const copy = {
     {lines.map((line) => (
       <li class="research-index-card">
         <span class="research-index-icon" aria-hidden="true">
-          <svg
-            viewBox="0 0 24 24"
-            width="28"
-            height="28"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            focusable="false"
-          >
-            {line.translationId === 'languages' ? (
-              <>
-                <path d="M14 2H5v20h14V7Z" />
-                <path d="M14 2v5h5M8 11h8M8 15h8M8 19h5" />
-              </>
-            ) : (
-              <>
-                <path d="M12 3v17M5 20h14M5 7h14" />
-                <path d="m5 7-4 8h8L5 7Zm14 0-4 8h8l-4-8Z" />
-              </>
-            )}
-          </svg>
+          <Icon
+            kind={line.translationId === 'languages' ? 'document' : 'scales'}
+          />
         </span>
         <div class="research-index-content">
           <h3>{line.title}</h3>
@@ -79,7 +60,7 @@ const copy = {
                 <li>
                   <a href={`#${area.anchor}`}>
                     <span>{area.title}</span>
-                    <span aria-hidden="true">→</span>
+                    <Icon kind="arrow" />
                   </a>
                 </li>
               ))
@@ -87,7 +68,7 @@ const copy = {
               <li>
                 <a href={`#${line.anchor}`}>
                   <span>{copy.explore}</span>
-                  <span aria-hidden="true">→</span>
+                  <Icon kind="arrow" />
                 </a>
               </li>
             )}
@@ -99,19 +80,7 @@ const copy = {
   <ul class="research-index-history" role="list">
     <li>
       <span class="research-index-icon" aria-hidden="true">
-        <svg
-          viewBox="0 0 24 24"
-          width="28"
-          height="28"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          focusable="false"
-        >
-          <path d="M3 7V5h7l2 2h9v13H3Z" />
-        </svg>
+        <Icon kind="folder" />
       </span>
       <div class="research-index-content">
         <h3>{copy.history}</h3>
@@ -119,7 +88,7 @@ const copy = {
       </div>
       <a href="#previous-research">
         <span>{copy.historyLink}</span>
-        <span aria-hidden="true">→</span>
+        <Icon kind="arrow" />
       </a>
     </li>
   </ul>

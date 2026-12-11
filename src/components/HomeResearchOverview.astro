@@ -1,6 +1,6 @@
 ---
 import { getEntry, type CollectionEntry } from 'astro:content';
-import ResearchProjectIcon from './ResearchProjectIcon.astro';
+import Icon from './Icon.astro';
 import { homeResearchContent } from '../content/home-research';
 import { pagePath } from '../i18n/routes';
 import type { Locale } from '../i18n/ui';
@@ -47,9 +47,10 @@ const cards = await Promise.all(
       <article class="focus-card" aria-labelledby={`home-${line.anchor}-title`}>
         <header class="focus-card-header">
           <span class="focus-card-icon" aria-hidden="true">
-            <ResearchProjectIcon
-              kind={line.translationId === 'languages' ? 'chat' : 'institution'}
-              size={32}
+            <Icon
+              kind={
+                line.translationId === 'languages' ? 'language' : 'governance'
+              }
             />
           </span>
           <h3 id={`home-${line.anchor}-title`}>
@@ -81,9 +82,7 @@ const cards = await Promise.all(
                   >
                     {link.title}
                   </span>
-                  <span class="focus-link-arrow" aria-hidden="true">
-                    →
-                  </span>
+                  <Icon class="focus-link-arrow" kind="arrow" />
                   <span
                     class="focus-link-description"
                     id={`home-${link.anchor}-link-description`}
