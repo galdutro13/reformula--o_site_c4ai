@@ -155,14 +155,14 @@ export const principalPages = [
     path: '/pt/noticias/',
     lang: 'pt-BR',
     title: 'C4AI | Notícias',
-    heading: 'C4AI notícias e eventos',
+    heading: 'Notícias e eventos',
     pair: '/en/news/',
   },
   {
     path: '/en/news/',
     lang: 'en',
     title: 'C4AI | News',
-    heading: 'C4AI news and events',
+    heading: 'News and events',
     pair: '/pt/noticias/',
   },
 ] as const;
@@ -193,22 +193,28 @@ export const requiredPages: RequiredPage[] = [
       ? 'O C4AI concentra suas pesquisas em duas linhas: processamento de língua natural para as línguas do Brasil, incluindo português e línguas indígenas, e governança de IA, com governança macro (IA e políticas públicas) e micro (implantação e avaliação de IA).'
       : ['/en/', '/en/research/'].includes(p.path)
         ? 'C4AI focuses its research on two areas: natural language processing for the languages of Brazil, including Portuguese and Indigenous languages, and AI governance, with macro governance (AI and public policy) and micro governance (AI deployment and evaluation).'
-        : p.heading,
+        : p.path === '/pt/noticias/'
+          ? 'Notícias de inteligência artificial e acervo de eventos, seminários e cursos do C4AI.'
+          : p.path === '/en/news/'
+            ? 'Artificial intelligence news and an archive of C4AI events, seminars and courses.'
+            : p.heading,
   })),
   {
     path: '/pt/noticias/page/2/',
     lang: 'pt-BR',
     title: 'C4AI | Notícias — Página 2',
-    heading: 'C4AI notícias e eventos',
-    description: 'C4AI notícias e eventos',
+    heading: 'Notícias',
+    description:
+      'Notícias de inteligência artificial e acervo de eventos, seminários e cursos do C4AI.',
     pair: '/en/news/page/2/',
   },
   {
     path: '/en/news/page/2/',
     lang: 'en',
     title: 'C4AI | News — Page 2',
-    heading: 'C4AI news and events',
-    description: 'C4AI news and events',
+    heading: 'News',
+    description:
+      'Artificial intelligence news and an archive of C4AI events, seminars and courses.',
     pair: '/pt/noticias/page/2/',
   },
   ...articleRequirements.map((a) => ({

@@ -7,6 +7,9 @@ import { labels } from '../i18n/navigation';
 import type { Locale } from '../i18n/ui';
 interface Props {
   locale: Locale;
+  label?: string;
+  placeholder?: string;
+  clearLabel?: string;
 }
 const { locale } = Astro.props;
 const t = labels[locale];
@@ -25,8 +28,21 @@ const index: SearchItem[] = await Promise.all(
 ---
 
 <div class="news-search" data-news-search>
-  <label for="news-query">{t.search}</label>
-  <input id="news-query" type="search" disabled autocomplete="off" />
+  <label for="news-query">{Astro.props.label ?? t.search}</label>
+  <div class="news-query-controls">
+    <input
+      id="news-query"
+      type="search"
+      placeholder={Astro.props.placeholder}
+      disabled
+      autocomplete="off"
+    />
+    {Astro.props.clearLabel && (
+      <button type="button" class="clear-query" hidden>
+        {Astro.props.clearLabel}
+      </button>
+    )}
+  </div>
   <p class="search-status" role="status" aria-live="polite"></p>
   <script
     type="application/json"
@@ -54,9 +70,19 @@ const index: SearchItem[] = await Promise.all(
       }));
       const output = root.querySelector<HTMLUListElement>('.search-results')!;
       const status = root.querySelector<HTMLElement>('[role="status"]')!;
+      const clear = root.querySelector<HTMLButtonElement>('.clear-query');
+      clear?.addEventListener('click', () => {
+        input.value = '';
+        input.dispatchEvent(new Event('input'));
+        input.focus();
+      });
+      const resultLabel = document.documentElement.lang.startsWith('pt')
+        ? 'resultado'
+        : 'result';
       input.disabled = false;
       input.addEventListener('input', () => {
         const query = fold(input.value);
+        if (clear) clear.hidden = !input.value;
         const matches = query
           ? searchable.filter((item) => item.text.includes(query))
           : [];
@@ -71,7 +97,7 @@ const index: SearchItem[] = await Promise.all(
         });
         output.hidden = !query;
         status.textContent = query
-          ? `${matches.length} ${document.documentElement.lang.startsWith('pt') ? 'resultados' : 'results'}`
+          ? `${matches.length} ${resultLabel}${matches.length === 1 ? '' : 's'}`
           : '';
       });
     });

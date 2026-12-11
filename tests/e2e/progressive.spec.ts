@@ -12,6 +12,7 @@ for (const locale of ['pt', 'en']) {
     });
     await page.goto(locale === 'pt' ? '/pt/noticias/' : '/en/news/');
     expect(external).toEqual([]);
+    await expect(page.locator('.external-embed, iframe')).toHaveCount(0);
     const input = page.getByRole('searchbox');
     await input.fill(locale === 'pt' ? 'Carolina' : 'Lamb');
     await expect(page.locator('.search-results')).toBeVisible();
@@ -96,8 +97,11 @@ for (const { query, title } of searchCases) {
       title ? [title] : [],
     );
     await expect(page.getByRole('status')).toHaveText(
-      title ? '1 resultados' : '0 resultados',
+      title ? '1 resultado' : '0 resultados',
     );
+    await page.getByRole('button', { name: 'Limpar busca' }).click();
+    await expect(page.getByRole('searchbox')).toBeFocused();
+    await expect(page.getByRole('searchbox')).toHaveValue('');
     await page.getByRole('searchbox').fill('   ');
     await expect(page.locator('.search-results')).toBeHidden();
     await expect(page.locator('.search-results a')).toHaveCount(0);
