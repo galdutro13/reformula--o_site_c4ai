@@ -296,3 +296,13 @@ A referência do parágrafo completo de OceanML em português adota a grafia “
 ## Redesign do cabeçalho — 09/12/2026
 
 As medidas de C01, C02 e C04 passam a seguir a revisão aprovada no Figma. Os testes medem a barra de 72/64 px, a largura proporcional do logo de 144/128 px e o centro da navegação em relação à janela, com tolerância de 1 px. Nos dois idiomas, verificam também a diferença entre o traço da página atual e o fundo de 30 px do idioma selecionado, o peso da fonte e o contorno de foco. A varredura dos HTML compilados verifica a barra compartilhada em cada rota, incluindo a 404 e os artigos com aviso de tradução. Continuam valendo as verificações de área clicável, distâncias ópticas, navegação por teclado, âncoras e rolagem.
+
+## Notícias e eventos — 11/12/2026
+
+Os requisitos PT/EN acompanham o título, a introdução e os nomes de seções do novo desenho, inclusive o título próprio da segunda página. O teste de paginação confere a ordem das notícias pelos links dos títulos. O teste de busca exige a ausência de incorporação na listagem e continua abrindo a agenda sob ação explícita na página do artigo encontrado.
+
+Os trechos antes extraídos de parágrafos contínuos foram substituídos pela conferência integral dos registros renderizados. A referência é o acervo da revisão `44bf247`, com 170 registros distribuídos entre os dois idiomas. Cada grupo em `tests/e2e/editorial-requirements.json` contém sua contagem e a assinatura SHA-256 do JSON compacto das linhas em ordem editorial. Cada linha reúne título, destino, data ISO e créditos, com texto vazio para crédito ausente. A migração reuniu caracteres que o HTML antigo separava entre o link e o texto adjacente, normalizou espaços e descartou marcadores invisíveis de edição. Mudanças editoriais futuras exigem conferir a fonte e atualizar apenas a referência afetada.
+
+Os testes verificam separadamente os dois destinos oficiais da BRACIS 2021, as datas corrigidas do workshop e das audiências públicas, os três canais, a navegação por teclado e a troca de idioma na segunda página. Os mesmos testes de integridade e navegação rodam em desktop e celular com e sem JavaScript. As páginas de artigos mantêm sua cobertura própria. Nenhuma exclusão ou tolerância adicional foi necessária.
+
+A comparação com os frames do Figma confirmou duas colunas de 596 px a 1440 px. A 390 e 320 px, os cartões ocupam uma coluna de 342 e 272 px, respectivamente. O índice passa para cima dos registros, com duas colunas de atalhos. A medição em Chromium examinou as duas versões e todos os cartões e registros, incluindo os créditos extensos da Mesa Redonda. O cabeçalho e o rodapé seguem os componentes compartilhados do site.

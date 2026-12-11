@@ -15,6 +15,7 @@ import editorial from './editorial-requirements.json' with { type: 'json' };
 import articleRequirements from './article-requirements.json' with { type: 'json' };
 import newsOrder from './news-order.json' with { type: 'json' };
 import { assertSharedEditorial } from './editorial-update';
+import './news-archive';
 import './research-index';
 import './previous-projects';
 import './harpia';
@@ -260,7 +261,7 @@ for (const locale of ['pt', 'en'] as const) {
     await expect(page.locator('.news-card')).toHaveCount(8);
     expect(
       await page
-        .locator('.news-card h2 a')
+        .locator('.news-card h3 a')
         .evaluateAll((es) => es.map((e) => e.getAttribute('href'))),
     ).toEqual(newsOrder[locale]);
     const input = page.getByRole('searchbox');

@@ -115,6 +115,37 @@ export const blockSchema: z.ZodType<Block> = z.lazy(() =>
   ]),
 );
 const link = z.object({ label: z.string().min(1), href: z.string().min(1) });
+const archiveSection = z.object({
+  id: z.string().regex(/^[A-Za-z0-9_-]+$/),
+  title: z.string().min(1),
+  shortTitle: z.string().min(1),
+  records: z
+    .array(
+      z.object({
+        title: z.string().min(1),
+        href: z.httpUrl(),
+        date: z.iso.date(),
+        credits: z.string().min(1).optional(),
+      }),
+    )
+    .min(1),
+});
+
+const newsArchiveSchema = z.object({
+  events: z.array(archiveSection).min(1),
+  press: archiveSection,
+  channels: z
+    .array(
+      z.object({
+        label: z.string().min(1),
+        href: z.httpUrl(),
+        description: z.string().min(1),
+      }),
+    )
+    .min(1),
+});
+export type NewsArchive = z.infer<typeof newsArchiveSchema>;
+
 const revisionSchema = z.object({
   date: z.iso.date(),
   basis: z.string().min(1),
@@ -182,12 +213,19 @@ export const editorialSchema = z
     categories: z.array(link).default([]),
     sidebarLinks: z.array(link).default([]),
     calendar: z.string().default(''),
-    listedArticles: z.array(z.string()).default([]),
+    newsArchive: newsArchiveSchema.optional(),
   })
-  .refine((entry) => entry.kind === 'home' || entry.blocks.length > 0, {
-    message: 'Somente Home pode ter blocos editoriais adicionais vazios',
-    path: ['blocks'],
+  .refine((entry) => entry.kind !== 'news' || Boolean(entry.newsArchive), {
+    message: 'Notícias exige um acervo estruturado',
+    path: ['newsArchive'],
   })
+  .refine(
+    (entry) => ['home', 'news'].includes(entry.kind) || entry.blocks.length > 0,
+    {
+      message: 'Esta página exige blocos editoriais',
+      path: ['blocks'],
+    },
+  )
   .refine(
     (entry) =>
       entry.path !== '/' ||

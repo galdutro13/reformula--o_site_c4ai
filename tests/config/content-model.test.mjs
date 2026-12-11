@@ -22,9 +22,9 @@ const page = {
   blocks: [],
 };
 
-test('somente Home pode ter blocks vazio; campo obrigatório continua exigido', () => {
+test('páginas de conteúdo exigem blocos e Notícias exige o acervo estruturado', () => {
   assert.equal(editorialSchema.safeParse(page).success, true);
-  for (const kind of ['about', 'research', 'news', 'article']) {
+  for (const kind of ['about', 'research', 'article']) {
     assert.equal(
       editorialSchema.safeParse({ ...page, kind }).success,
       false,
@@ -38,6 +38,51 @@ test('somente Home pode ter blocks vazio; campo obrigatório continua exigido', 
       }).success,
       true,
       kind,
+    );
+  }
+  const news = { ...page, kind: 'news' };
+  const section = {
+    id: 'seminar',
+    title: 'Seminars',
+    shortTitle: 'Seminars',
+    records: [
+      {
+        title: 'Example',
+        date: '2021-11-29',
+        href: 'https://example.org/seminar',
+      },
+    ],
+  };
+  const archive = {
+    events: [section],
+    press: { ...section, id: 'press' },
+    channels: [
+      {
+        label: 'Channel',
+        href: 'https://example.org/channel',
+        description: 'Seminars',
+      },
+    ],
+  };
+  assert.equal(editorialSchema.safeParse(news).success, false);
+  assert.equal(
+    editorialSchema.safeParse({ ...news, newsArchive: archive }).success,
+    true,
+  );
+  for (const record of [
+    { ...section.records[0], date: '2022-02-30' },
+    { ...section.records[0], href: 'javascript:alert(1)' },
+    { ...section.records[0], title: '' },
+  ]) {
+    assert.equal(
+      editorialSchema.safeParse({
+        ...news,
+        newsArchive: {
+          ...archive,
+          events: [{ ...section, records: [record] }],
+        },
+      }).success,
+      false,
     );
   }
   for (const field of [

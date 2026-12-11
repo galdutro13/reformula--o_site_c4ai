@@ -1,0 +1,77 @@
+---
+import type { NewsArchive } from '../content/model';
+import { newsCopy } from '../i18n/news';
+import type { Locale } from '../i18n/ui';
+
+interface Props {
+  archive: NewsArchive;
+  locale: Locale;
+}
+const { archive, locale } = Astro.props;
+const copy = newsCopy[locale];
+const sections = [...archive.events, archive.press];
+const dateFormat = new Intl.DateTimeFormat(
+  locale === 'pt' ? 'pt-BR' : 'en-GB',
+  {
+    day: '2-digit',
+    month: locale === 'pt' ? '2-digit' : 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  },
+);
+---
+
+<div
+  class="archive container"
+  id={locale === 'pt' ? 'custom' : 'reusable-sections'}
+>
+  <h2 id={copy.historyId} tabindex="-1">
+    {copy.history}
+  </h2>
+  <div class="archive-layout">
+    <nav class="archive-index" id="topo" aria-label={copy.index} tabindex="-1">
+      <strong>{copy.index}</strong>
+      <ul>
+        {sections.map((section) => (
+          <li>
+            <a href={'#' + section.id}>
+              <span class="archive-full-label">{section.title}</span>
+              <span class="archive-short-label">{section.shortTitle}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <div class="archive-groups">
+      {sections.map((section, index) => {
+        const press = section === archive.press;
+        const Heading = press ? 'h2' : 'h3';
+        return (
+          <section aria-labelledby={section.id}>
+            <div
+              class:list={['archive-group-heading', { 'press-heading': press }]}
+            >
+              <Heading id={section.id} tabindex="-1">
+                {section.title}
+              </Heading>
+              {index > 0 && <a href="#topo">{copy.back}</a>}
+            </div>
+            <ul class="archive-entries">
+              {section.records.map((row) => (
+                <li>
+                  <time datetime={row.date}>
+                    {dateFormat.format(new Date(row.date))}
+                  </time>
+                  <div>
+                    <a href={row.href}>{row.title}</a>
+                    {row.credits && <p>{row.credits}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  </div>
+</div>
