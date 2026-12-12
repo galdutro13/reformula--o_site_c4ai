@@ -1,7 +1,7 @@
 .home-hero {
-  padding: 3rem 0;
+  padding: var(--space-5) 0;
   color: var(--color-text);
-  background: #fff;
+  background: var(--color-background);
 }
 
 .home-hero::before {
@@ -14,37 +14,37 @@
   background: url('./home-grid.svg#svgView(viewBox(0,0,38,307))') left 0 bottom
     63px / 38px 307px repeat;
   opacity: 0.38;
-  filter: blur(0.425px);
+  filter: blur(0.213px);
   mask-image: linear-gradient(#000 calc(100% - 93.25px), transparent);
   clip-path: inset(0);
 }
 
 .home-hero .hero-inner {
   display: grid;
-  grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+  grid-template-columns: minmax(0, 49%) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(3rem, 4.5vw, 4rem);
+  gap: 3.5rem;
 }
 
 .home-hero-copy {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 1.75rem;
+  gap: var(--ds-space-28);
   min-width: 0;
   text-align: left;
 }
 
 .home-hero h1 {
   margin: 0;
-  font-size: 2.5rem;
+  font-size: var(--ds-type-home);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: var(--ds-line-home);
 }
 
 .home-illustration {
-  justify-self: center;
-  width: auto;
+  justify-self: start;
+  width: 31.25rem;
   max-width: 100%;
   height: auto;
   max-height: 25rem;
@@ -52,17 +52,8 @@
 }
 
 .home-hero-action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  min-height: 3rem;
-  padding: 0.65rem 1.25rem;
-  border-color: var(--color-accent);
-  color: var(--color-text);
-  background: #fff;
-  font-weight: 700;
-  line-height: 1.5;
+  color: var(--color-accent);
+  background: var(--color-background);
   transition: background-color 150ms ease;
 }
 
@@ -72,7 +63,7 @@
 }
 
 .home-hero-action:is(:hover, :focus-visible) {
-  background: #edf3f3;
+  background: var(--ds-bg-highlight);
 }
 
 .home-hero-action:is(:hover, :focus-visible) .home-hero-arrow {
@@ -81,28 +72,28 @@
 
 .home-hero-action:active {
   border-color: var(--color-text);
-  background: #d7ebed;
+  background: var(--ds-bg-pressed);
 }
 
 .page-home .research-overview > h2 {
   margin-top: 0;
+  line-height: 1.2;
+  margin-bottom: 1.2rem;
 }
 
 @media (width <= 800px) {
   .home-hero {
-    padding: 2rem 0;
+    padding: var(--space-4) 0;
   }
 
   .home-hero .hero-inner {
     grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-  }
-
-  .home-hero h1 {
-    font-size: clamp(2rem, 5vw, 2.5rem);
+    gap: var(--space-3);
   }
 
   .home-illustration {
     max-height: 18rem;
+    justify-self: center;
+    width: 14.375rem;
   }
 }

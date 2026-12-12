@@ -1,5 +1,5 @@
 .source-content {
-  padding-block: 2rem;
+  padding-block: var(--space-4);
 }
 
 .rich-text {
@@ -8,7 +8,7 @@
 
 .layout-row {
   display: grid;
-  gap: 2rem;
+  gap: var(--space-4);
   align-items: start;
 }
 
@@ -17,7 +17,7 @@
 }
 
 .layout-section {
-  padding-block: 1.5rem;
+  padding-block: var(--space-3);
 }
 
 .editorial-image {
@@ -28,18 +28,18 @@
 }
 
 .content-panel {
-  margin: 1rem 0;
+  margin: var(--space-2) 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
 }
 
 .panel-body {
-  padding: 1rem;
+  padding: var(--space-2);
 }
 
 .team-scroll > ul {
   margin: 0;
-  padding-inline: 1.5rem 0.5rem;
+  padding-inline: var(--space-3) var(--space-1);
 }
 
 @media screen {
@@ -82,9 +82,9 @@
 }
 
 .external-embed {
-  margin-block: 1.5rem;
-  padding: 1rem;
-  background: #edf3f3;
+  margin-block: var(--space-3);
+  padding: var(--space-2);
+  background: var(--ds-bg-highlight);
   color: var(--color-text);
   border: 1px solid var(--color-border);
 }
@@ -99,9 +99,19 @@
   margin: 1rem auto;
 }
 
+.content-panel summary::-webkit-details-marker {
+  display: none;
+}
+
 .content-panel summary {
-  padding: 0.85rem 1rem;
-  background: #edf3f3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1);
+  list-style: none;
+  min-height: var(--ds-target);
+  padding: 0.85rem var(--space-2);
+  background: var(--ds-bg-highlight);
   font-weight: 700;
 }
 
@@ -113,7 +123,7 @@
   width: 100%;
   min-height: 22rem;
   border: 0;
-  margin-top: 1rem;
+  margin-top: var(--space-2);
 }
 
 .rich-text table {
@@ -139,11 +149,23 @@
 }
 
 .layout-section > .layout-row {
-  margin-block: 1rem;
+  margin-block: var(--space-2);
 }
 
 .layout-row.columns-5 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (width <= 760px) {
+  .external-embed a,
+  .rich-text > a {
+    display: inline-flex;
+    align-items: center;
+    min-width: var(--ds-target);
+    min-height: var(--ds-target);
+    max-width: 100%;
+    gap: var(--space-1);
+  }
 }
 
 @media (width <= 1050px) {
@@ -153,7 +175,13 @@
 }
 
 @media (width <= 600px) {
+  .layout-row.columns-2,
+  .layout-row.columns-3,
+  .layout-row.columns-4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .layout-row {
-    gap: 1.2rem;
+    gap: var(--ds-space-20);
   }
 }

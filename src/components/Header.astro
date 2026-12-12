@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
 import Navigation from './Navigation.astro';
 import { pagePath, withBase, type Translations } from '../i18n/routes';
@@ -45,20 +46,8 @@ const { locale, translations, currentPath } = Astro.props;
         <span class="mobile-menu-button">
           <span class="menu-label-closed">{labels[locale].menu}</span>
           <span class="menu-label-open">{labels[locale].closeMenu}</span>
-          <img
-            class="menu-label-closed"
-            src={withBase('/media/nav-menu.svg')}
-            width="16"
-            height="16"
-            alt=""
-          />
-          <img
-            class="menu-label-open"
-            src={withBase('/media/nav-close.svg')}
-            width="16"
-            height="16"
-            alt=""
-          />
+          <Icon kind="menu" class="menu-label-closed" />
+          <Icon kind="close" class="menu-label-open" />
         </span>
       </summary>
       <div class="mobile-navigation-panel">

@@ -306,3 +306,17 @@ Os trechos antes extraídos de parágrafos contínuos foram substituídos pela c
 Os testes verificam separadamente os dois destinos oficiais da BRACIS 2021, as datas corrigidas do workshop e das audiências públicas, os três canais, a navegação por teclado e a troca de idioma na segunda página. Os mesmos testes de integridade e navegação rodam em desktop e celular com e sem JavaScript. As páginas de artigos mantêm sua cobertura própria. Nenhuma exclusão ou tolerância adicional foi necessária.
 
 A comparação com os frames do Figma confirmou duas colunas de 596 px a 1440 px. A 390 e 320 px, os cartões ocupam uma coluna de 342 e 272 px, respectivamente. O índice passa para cima dos registros, com duas colunas de atalhos. A medição em Chromium examinou as duas versões e todos os cartões e registros, incluindo os créditos extensos da Mesa Redonda. O cabeçalho e o rodapé seguem os componentes compartilhados do site.
+
+## Adoção do Design System Web — 11/12/2026
+
+As referências de conteúdo continuam independentes das rotas e coleções do site. Em `tests/e2e/design-system.ts`, a correspondência entre rótulo antigo, data ISO e apresentação local é explícita. Os 26 artigos conservam as datas de publicação mesmo quando o título cita outra data. Os testes verificam a ordem dos recursos após a navegação e a integridade da fotografia repetida no acervo. Um segundo cenário exige que o cartaz em inglês apareça inteiro. O inventário de 30 SVGs exige entrega local, resposta SVG válida, nomes esperados e ausência de foco e de anúncio redundante.
+
+Os critérios visuais foram atualizados com os componentes do [Design System](design-system.md).
+
+- O seletor de idioma usa 16 px, altura de 44 px e 12 px de espaço lateral. No menu amplo, os 16 px entre controles e os espaços internos resultam em 32 px entre conteúdos. C14 conserva a tolerância de 1 px e as provas de separação das áreas de clique.
+- Os testes de menu, canais e perfis verificam os ícones vetoriais renderizados. A distinção entre expansão e acesso direto permanece obrigatória.
+- HH06 usa o desfoque CSS de 0,213 px da malha. Sobre passa a exigir a ausência do rótulo anterior, a menção à USP na apresentação e medidas de abertura determinadas pelo exemplo amplo. Pesquisas exige a fotografia com gradiente e alinhamento à esquerda.
+- Notícias reserva 16 px por lado nas telas pequenas, produzindo cartões de 358 e 288 px a 390 e 320 px. O título dos grupos do acervo usa o peso 400. A comparação integral dos 170 registros e seus destinos continua obrigatória.
+- A verificação de URLs canônicas e alternativas foi extraída para uma função em `site.spec.ts`, mantendo as expectativas das versões pareadas, das avulsas e da página de erro.
+
+Nenhuma exclusão, limite de complexidade ou regra de qualidade foi alterada. Para repetir a conferência, execute `npm run quality` nas versões indicadas em `package.json` e siga a matriz de revisão visual do guia.

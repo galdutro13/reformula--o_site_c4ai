@@ -14,7 +14,7 @@ import {
 } from '../content/about-contact';
 import { aboutLeadershipContent } from '../content/about-leadership';
 import { aboutOverviewContent } from '../content/about-overview';
-import { withBase } from '../i18n/routes';
+import Icon from './Icon.astro';
 import type { Locale } from '../i18n/ui';
 
 interface Props {
@@ -36,7 +36,7 @@ const channels = [
     href: `tel:${contactPhone.replace(/[ -]/g, '')}`,
   },
   { icon: 'mail', label: copy.email, text: contactEmail, href: mailto },
-];
+] as const;
 ---
 
 <div class="about-contact-sections">
@@ -91,12 +91,7 @@ const channels = [
       <div class="contact-details">
         <div class="contact-address">
           <span class="contact-icon">
-            <img
-              src={withBase('/media/about-map-pin.svg')}
-              width="22"
-              height="22"
-              alt=""
-            />
+            <Icon kind="location" />
           </span>
           <div>
             <h3>{copy.address}</h3>
@@ -114,12 +109,7 @@ const channels = [
         {channels.map((channel) => (
           <div class="contact-channel">
             <span class="contact-icon">
-              <img
-                src={withBase(`/media/about-${channel.icon}.svg`)}
-                width="22"
-                height="22"
-                alt=""
-              />
+              <Icon kind={channel.icon} />
             </span>
             <strong>{channel.label}</strong>
             <AboutAction href={channel.href}>{channel.text}</AboutAction>
@@ -144,12 +134,7 @@ const channels = [
   >
     <div>
       <h2 id="about-privacy-title">
-        <img
-          src={withBase('/media/about-shield.svg')}
-          width="22"
-          height="22"
-          alt=""
-        />
+        <Icon kind="privacy" />
         {copy.privacy}
       </h2>
       <p>{copy.notice}</p>

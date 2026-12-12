@@ -276,7 +276,7 @@ export const aboutIntro = {
   pt: {
     path: '/pt/sobre/',
     lang: 'pt-BR',
-    eyebrow: 'C4AI — USP',
+    removedEyebrow: 'C4AI — USP',
     title: 'Pesquisa avançada em inteligência artificial no Brasil',
     description:
       'O C4AI desenvolve pesquisas fundamentais e aplicadas em inteligência artificial, reunindo diferentes áreas do conhecimento.',
@@ -304,7 +304,7 @@ export const aboutIntro = {
   en: {
     path: '/en/about/',
     lang: 'en',
-    eyebrow: 'C4AI — USP',
+    removedEyebrow: 'C4AI — USP',
     title: 'Advanced artificial intelligence research in Brazil',
     description:
       'C4AI conducts fundamental and applied research in artificial intelligence, bringing together different fields of knowledge.',
@@ -810,7 +810,7 @@ export const researchHero = {
   width: 2560,
   height: 1707,
   background: 'rgb(23, 63, 70)',
-  opacity: '0.25',
+  opacity: '1',
 } as const;
 export const aboutUpdate = {
   pt: {

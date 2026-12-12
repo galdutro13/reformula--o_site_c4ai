@@ -73,12 +73,7 @@ const shortcuts = [
         <NewsHeading id={copy.newsId} tabindex="-1">
           {t.news}
         </NewsHeading>
-        <NewsSearch
-          locale={locale}
-          label={copy.search}
-          placeholder={copy.query}
-          clearLabel={locale === 'pt' ? 'Limpar busca' : 'Clear search'}
-        />
+        <NewsSearch locale={locale} />
       </div>
       <div class="news-grid" data-news-list>
         {shown.map((article) => (

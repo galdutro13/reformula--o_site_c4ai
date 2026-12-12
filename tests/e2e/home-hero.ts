@@ -48,7 +48,7 @@ async function assertHeroLayout(hero: Locator, desktop: boolean) {
     fade: 'linear-gradient(rgb(0, 0, 0) calc(100% - 93.25px), rgba(0, 0, 0, 0))',
     repeat: 'repeat',
     opacity: '0.38',
-    filter: 'blur(0.425px)',
+    filter: 'blur(0.213px)',
   });
   expect(geometry.action.height).toBeGreaterThanOrEqual(48);
   expect(geometry.action.y - geometry.heading.bottom).toBeGreaterThanOrEqual(

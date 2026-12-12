@@ -1,6 +1,6 @@
 ---
 import { pagePath, type PageId } from '../i18n/routes';
-import NavigationChevron from './NavigationChevron.astro';
+import Icon from './Icon.astro';
 import { labels, aboutSections, newsSections } from '../i18n/navigation';
 import type { Locale } from '../i18n/ui';
 interface Props {
@@ -36,7 +36,7 @@ const current = (id: PageId) => {
       {item.sections.length > 0 ? (
         <details class="submenu" name={group} data-nav-submenu>
           <summary aria-label={`${t.sections} ${t[item.id]}`}>
-            <NavigationChevron />
+            <Icon kind="chevron" class="nav-chevron" />
           </summary>
           <ul role="list">
             <li>

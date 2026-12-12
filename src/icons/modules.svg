@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Desenho &#194;&#183; M&#195;&#179;dulos">
+<path id="C&#195;&#169;lula superior" d="M12 2L17 4.9V10.6L12 13.5L7 10.6V4.9L12 2Z" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#20545C"/>
+<path id="C&#195;&#169;lulas conectadas" d="M7 10.6L2 13.5V19.1L7 22L12 19.1M12 19.1V13.5M12 19.1L17 22L22 19.1V13.5L17 10.6" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#20545C"/>
+</g>
+</svg>

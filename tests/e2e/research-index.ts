@@ -48,6 +48,12 @@ for (const locale of ['pt', 'en'] as const) {
     await expect(image).toHaveCSS('opacity', researchHero.opacity);
     await expect(hero).toHaveCSS('background-color', researchHero.background);
     await expect(hero).toHaveCSS('background-image', 'none');
+    await expect(hero).toHaveCSS(
+      'background-image',
+      /linear-gradient.*rgba\(12, 55, 63/,
+      { pseudo: 'before' },
+    );
+    await expect(hero.locator('h1')).toHaveCSS('text-align', 'left');
     await expect
       .poll(() =>
         image.evaluate((el: HTMLImageElement) => [

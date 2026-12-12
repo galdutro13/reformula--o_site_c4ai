@@ -1,0 +1,8 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Desenho &#194;&#183; Vis&#195;&#163;o">
+<path id="Trip&#195;&#169; &#194;&#183; apoio" d="M6.7 21.7L12 12.95L17.3 21.7" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#20545C"/>
+<path id="Luneta &#194;&#183; tubo principal" d="M8.9 6.75L18.5 1.95L21.6 8.15L12 12.95L8.9 6.75Z" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#20545C"/>
+<path id="Luneta &#194;&#183; tubo de foco" d="M9.45 7.85L4.15 10.5L6.15 14.5L11.45 11.85" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#20545C"/>
+<path id="Luneta &#194;&#183; ocular" d="M1.95 14.1L5.15 12.5" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="#20545C"/>
+</g>
+</svg>

@@ -58,7 +58,7 @@ for (const locale of ['pt', 'en']) {
       main.locator('.news-intro p, .archive-entries p, .news-channels p'),
       '400',
     );
-    await expectWeight(main.locator('.archive-group-heading h3'), '700');
+    await expectWeight(main.locator('.archive-group-heading h3'), '400');
     await expectWeight(main.locator('.archive-index strong'), '700');
     await expect(main.locator('.archive-entries a').first()).toHaveCSS(
       'text-decoration-line',
@@ -94,8 +94,8 @@ for (const locale of ['pt', 'en']) {
       const cards = grid.locator('article');
       const first = (await cards.nth(0).boundingBox())!;
       const second = (await cards.nth(1).boundingBox())!;
-      expect(first.x).toBe(desktop ? 112 : 24);
-      expect(first.width).toBe(desktop ? 596 : width - 48);
+      expect(first.x).toBe(desktop ? 112 : 16);
+      expect(first.width).toBe(desktop ? 596 : width - 32);
       expect(first.y === second.y).toBe(desktop);
       const index = (await page.locator('#topo').boundingBox())!;
       const entries = (await page.locator('.archive-groups').boundingBox())!;

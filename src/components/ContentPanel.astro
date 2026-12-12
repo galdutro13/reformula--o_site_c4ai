@@ -1,4 +1,5 @@
 ---
+import Icon from './Icon.astro';
 import Content from './Content.astro';
 import type { DetailsBlock } from '../content/model';
 import type { Locale } from '../i18n/ui';
@@ -12,7 +13,10 @@ const { panel, locale, headingOffset } = Astro.props;
 ---
 
 <details class="content-panel" id={panel.id || undefined}>
-  <summary>{panel.label}</summary>
+  <summary>
+    <span>{panel.label}</span>
+    <Icon kind="chevron" />
+  </summary>
   <div class="panel-body">
     <Content
       blocks={panel.children}

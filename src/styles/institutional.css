@@ -1,34 +1,81 @@
 .page-hero {
   position: relative;
-  background: linear-gradient(135deg, #1c434a, #347e8b);
-  color: #fff;
-  padding: 4rem 0;
+  padding-block: var(--ds-opening-space);
+  isolation: isolate;
 }
 
-.hero-background {
+.page-hero:not(.home-hero) {
+  background: var(--ds-bg-inverse);
+  color: var(--color-background);
+  text-align: left;
+}
+
+@media (width > 760px) {
+  .page-hero:not(.home-hero) {
+    min-height: 20.625rem;
+  }
+}
+
+.hero-background,
+.page-hero:not(.home-hero)::before {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+.hero-background {
   object-fit: cover;
-  opacity: 0.25;
+  z-index: -2;
+}
+
+.page-hero:not(.home-hero)::before {
+  content: '';
+  z-index: -1;
+  background: var(--ds-photo-overlay);
 }
 
 .hero-inner {
   position: relative;
 }
 
+.page-hero:not(.home-hero) .hero-inner > div {
+  display: grid;
+  justify-items: start;
+  max-width: 41.25rem;
+  gap: var(--space-2);
+}
+
+.page-hero :is(h1, p) {
+  margin: 0;
+}
+
+.page-hero .rich-text,
+.news-intro p {
+  color: var(--ds-text-inverse);
+  font-size: var(--ds-type-intro);
+  line-height: var(--ds-line-intro);
+}
+
 .button-link {
-  display: inline-block;
-  padding: 0.6rem 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-12);
+  min-height: var(--ds-cta-height);
+  padding: 0.625rem var(--ds-space-20);
+  font-weight: 700;
+  line-height: var(--ds-line-compact);
   border: 1px solid currentcolor;
   border-radius: var(--radius);
   text-decoration: none;
+
+  --icon-size: 1rem;
 }
 
 .promotional-cards {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-background);
   margin-top: -3rem;
   position: relative;
   padding: 0;
@@ -37,20 +84,12 @@
 .source-gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  margin-block: 2rem;
-}
-
-.page-hero a {
-  color: inherit;
-}
-
-.page-hero h1 {
-  margin-top: 0;
+  gap: var(--space-2);
+  margin-block: var(--space-4);
 }
 
 .promotional-cards a {
-  color: #fff;
+  color: var(--color-background);
   text-decoration: underline;
 }
 
@@ -64,22 +103,13 @@
   font-size: 2rem;
 }
 
-.page-research .page-hero {
-  background: #173f46;
-}
-
-.page-research .hero-inner {
-  max-width: 58rem;
-  text-align: center;
-}
-
 .page-hero .layout-section {
   padding: 0;
 }
 
 .page-home .source-content {
   text-align: center;
-  padding-top: 0;
+  padding-block: var(--ds-section-space) var(--space-1);
 }
 
 .promotional-cards .layout-section {
@@ -92,15 +122,15 @@
 }
 
 .promotional-cards .layout-column {
-  padding: 1rem 1.5rem;
+  padding: var(--space-2) var(--space-3);
 }
 
 .page-home .rich-text a {
   border: 1px solid var(--color-border);
   display: block;
   height: 100%;
-  padding: 1rem;
-  box-shadow: 0 0 0 3px #347e8b25;
+  padding: var(--space-2);
+  box-shadow: var(--ds-link-shadow);
 }
 
 .page-home .source-content a {
@@ -108,18 +138,14 @@
 }
 
 .promotional-cards .layout-column:nth-child(2) {
-  background: #306d7d;
+  background: var(--ds-bg-promo-secondary);
 }
 
 .promotional-cards .layout-column:nth-child(3) {
-  background: #367d7e;
+  background: var(--ds-bg-promo-tertiary);
 }
 
 @media (width <= 600px) {
-  .page-hero {
-    padding: 2.5rem 0;
-  }
-
   .layout-row.columns-5,
   .source-gallery {
     grid-template-columns: minmax(0, 1fr);
@@ -134,14 +160,14 @@
 .governance-subareas {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2rem;
+  gap: var(--space-4);
   align-items: start;
 }
 
 .research-subarea {
   min-width: 0;
   border-top: 3px solid var(--color-accent);
-  padding-top: 0.5rem;
+  padding-top: var(--space-1);
 }
 
 .research-subarea > h3 {
@@ -163,12 +189,16 @@
   font-size: 1.4rem;
   font-weight: 400;
   line-height: 1.3;
-  margin-block: 1.5rem 1rem;
+  margin-block: var(--space-3) var(--space-2);
+}
+
+.current-research > h2 {
+  margin-top: 0;
 }
 
 .current-research,
 .previous-research {
-  padding-block: 2rem;
+  padding-block: var(--space-4);
 }
 
 .current-research + .current-research,
@@ -177,7 +207,7 @@
 }
 
 .focus-summary {
-  font-size: 1.15rem;
+  font-size: var(--ds-type-body);
 }
 
 .group-records > .layout-section {
