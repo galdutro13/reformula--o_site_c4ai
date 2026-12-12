@@ -49,25 +49,13 @@
 }
 
 .publication-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
 }
 
-.publication-heading .news-search {
-  width: min(24.375rem, 50%);
-  margin: 0;
-}
-
-.publication-heading:has(h1, .clear-query:not([hidden])) {
-  flex-direction: column;
-  align-items: flex-start;
+.publication-heading:has(> h1) {
   gap: var(--space-3);
-}
-
-.publication-heading:has(.clear-query:not([hidden])) .news-search {
-  width: min(var(--ds-reading-width), 100%);
 }
 
 .news-grid,
@@ -288,6 +276,38 @@
 }
 
 @media (width > 760px) {
+  /* Na primeira página, só o rótulo e o campo alinham o título. */
+  .publication-heading:has(> h2) {
+    grid-template-columns: minmax(0, 1fr) min(24.375rem, 50%);
+    row-gap: 0;
+    align-items: center;
+  }
+
+  .publication-heading > h1 + .news-search input {
+    width: min(24.375rem, 50%);
+  }
+
+  .publication-heading > h2 {
+    grid-row: 1 / 3;
+  }
+
+  .publication-heading > h2 + .news-search,
+  .publication-heading > h2 + .news-search .news-query-controls {
+    display: contents;
+  }
+
+  .publication-heading > h2 + .news-search .clear-query {
+    grid-area: 3 / 2;
+    justify-self: end;
+    margin-top: var(--space-1);
+  }
+
+  .publication-heading .search-results,
+  .publication-heading noscript {
+    grid-column: 1 / -1;
+    max-width: var(--ds-reading-width);
+  }
+
   .publication-resources section:only-child {
     grid-column: 1 / -1;
   }
@@ -329,16 +349,6 @@
   .publication-list,
   .archive {
     padding-block: var(--space-3);
-  }
-
-  .publication-heading,
-  .archive-group-heading {
-    flex-direction: column;
-    align-items: start;
-  }
-
-  .publication-heading .news-search {
-    width: 100%;
   }
 
   .news-grid,
@@ -393,6 +403,8 @@
   }
 
   .archive-group-heading {
+    flex-direction: column;
+    align-items: start;
     gap: var(--ds-space-4);
     padding-inline: 0.625rem;
   }

@@ -20,27 +20,45 @@ for (const locale of ['pt', 'en']) {
   const groups = requirements.find((entry) => entry.path === path)!.archive!;
   const navName = pt ? 'Nesta página' : 'On this page';
   const nextLocalePath = pt ? '/en/news/page/2/' : '/pt/noticias/page/2/';
-  test(`${locale}: posição da busca na segunda página e durante a consulta`, async ({
+  test(`${locale}: busca mantém a posição ao digitar e limpar nas duas páginas`, async ({
     page,
   }) => {
     const field = page.getByRole('searchbox');
     const heading = page.locator('.publication-heading');
-    const fieldOffset = async () =>
-      (await field.boundingBox())!.x - (await heading.boundingBox())!.x;
-    await page.goto(path);
-    const initialOffset = await fieldOffset();
-    expect(initialOffset > 0).toBe(page.viewportSize()!.width === 1440);
-    if (await field.isEnabled()) {
-      await field.fill(pt ? 'Corpus Carolina' : 'Lamb');
-      expect(await fieldOffset()).toBe(0);
-      await page
-        .getByRole('button', { name: pt ? 'Limpar busca' : 'Clear search' })
-        .click();
+    const title = heading.getByRole('heading');
+    const clear = page.getByRole('button', {
+      name: pt ? 'Limpar busca' : 'Clear search',
+    });
+    for (const url of [path, path + 'page/2/']) {
+      await page.goto(url);
+      await page.evaluate(() => document.fonts.ready);
+      const initial = (await field.boundingBox())!;
+      const titleBox = await title.boundingBox();
+      const section = (await heading.boundingBox())!;
+      if (url === path && page.viewportSize()!.width > 760) {
+        expect(initial.x + initial.width).toBe(section.x + section.width);
+        expect(initial.x).toBeGreaterThan(section.x);
+      } else {
+        expect(initial.x).toBe(section.x);
+      }
+
+      if (test.info().project.use.javaScriptEnabled === false) {
+        await expect(field).toBeDisabled();
+        continue;
+      }
+      for (const query of ['a', pt ? 'teste' : 'Lamb', 'zzzzinexistentezzzz']) {
+        await field.fill(query);
+        await expect(clear).toBeVisible();
+        await expect(field).toBeFocused();
+        expect(await field.boundingBox()).toEqual(initial);
+        expect(await title.boundingBox()).toEqual(titleBox);
+      }
+      await clear.click();
       await expect(field).toBeFocused();
-      expect(await fieldOffset()).toBe(initialOffset);
+      await expect(field).toHaveValue('');
+      expect(await field.boundingBox()).toEqual(initial);
+      expect(await title.boundingBox()).toEqual(titleBox);
     }
-    await page.goto(path + 'page/2/');
-    expect(await fieldOffset()).toBe(0);
   });
 
   test(`${locale}: pesos tipográficos por função nas duas páginas de notícias`, async ({

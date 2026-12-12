@@ -320,3 +320,7 @@ Os critérios visuais foram atualizados com os componentes do [Design System](de
 - A verificação de URLs canônicas e alternativas foi extraída para uma função em `site.spec.ts`, mantendo as expectativas das versões pareadas, das avulsas e da página de erro.
 
 Nenhuma exclusão, limite de complexidade ou regra de qualidade foi alterada. Para repetir a conferência, execute `npm run quality` nas versões indicadas em `package.json` e siga a matriz de revisão visual do guia.
+
+## Estabilidade da busca de notícias — 12/12/2026
+
+A digitação deslocava o campo da direita para baixo do título. O teste em `news-archive.ts` substitui a expectativa desse deslocamento pela comparação da posição e das dimensões do campo e do título antes, durante e depois da consulta. A verificação cobre PT e EN nas duas páginas, com e sem resultados, e continua exigindo o retorno do foco após a limpeza. Sem JavaScript, o campo permanece desabilitado na posição inicial. As regras, os limites e as exclusões de qualidade permanecem inalterados.
