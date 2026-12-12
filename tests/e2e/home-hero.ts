@@ -67,6 +67,10 @@ async function assertHeroLayout(hero: Locator, desktop: boolean) {
     Math.abs(geometry.image.width / geometry.image.height - 856 / 580),
   ).toBeLessThan(0.01);
   if (desktop) {
+    expect(geometry.image.width).toBeCloseTo(
+      Math.min(500, geometry.inner.right - geometry.image.x),
+      1,
+    );
     expect(geometry.image.x).toBeGreaterThanOrEqual(geometry.text.right);
     expect(
       Math.abs(
@@ -90,6 +94,11 @@ async function assertHeroLayout(hero: Locator, desktop: boolean) {
     }
     expect(geometry.image.height).toBeLessThanOrEqual(400);
   } else {
+    expect(geometry.image.width).toBe(230);
+    expect(geometry.image.x + geometry.image.width / 2).toBeCloseTo(
+      geometry.inner.x + geometry.inner.width / 2,
+      1,
+    );
     expect(geometry.image.y).toBeGreaterThanOrEqual(geometry.action.bottom);
     expect(geometry.image.height).toBeLessThanOrEqual(288);
     expect(geometry.heading.width).toBeLessThanOrEqual(geometry.inner.width);
@@ -129,6 +138,8 @@ for (const locale of ['pt', 'en'] as const) {
     await expect(image).toBeVisible();
     await expect(image).toHaveAttribute('src', required.image);
     await expect(image).toHaveAttribute('alt', '');
+    await expect(image).toHaveAttribute('loading', 'eager');
+    await expect(image).toHaveAttribute('fetchpriority', 'high');
     await expect(image).toHaveAttribute('width', String(required.imageWidth));
     await expect(image).toHaveAttribute('height', String(required.imageHeight));
     await expect(hero.getByRole('img')).toHaveCount(0);
@@ -179,9 +190,9 @@ for (const locale of ['pt', 'en'] as const) {
   }) => {
     await page.goto(required.path);
     const hero = page.locator('.home-hero');
-    for (const width of [1440, 1024, 800, 390, 320]) {
+    for (const width of [1440, 1024, 801, 800, 390, 320]) {
       await page.setViewportSize({ width, height: 900 });
-      await assertHeroLayout(hero, width >= 1024);
+      await assertHeroLayout(hero, width > 800);
       await expect(
         hero.getByRole('link', { name: required.action, exact: true }),
       ).toBeVisible();

@@ -165,6 +165,7 @@ test('build de publicação em subdiretório: HTML, metadados e assets', () => {
       assert.match(html, /href="\/centro\/en\/"/);
       assert.doesNotMatch(html, /name="robots"/);
       assert.doesNotMatch(html, /http-equiv="refresh"|Escolha seu idioma/);
+      assert.match(html, /src="\/centro\/media\/home-illustration-figma\.svg"/);
       assertHomeHeaderScript(html, output);
     }
     assert.equal(

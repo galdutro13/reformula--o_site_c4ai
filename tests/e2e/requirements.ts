@@ -451,8 +451,8 @@ export const researchSubareas = {
     },
   ],
 } as const;
-// Redesign do destaque inicial autorizado em 14/10/2026. Títulos e asset
-// anteriores preservados; CTA e destinos definidos manualmente pelo requisito.
+// Destaque de 14/10/2026 com ilustração vetorizada em 12/12/2026.
+// Títulos, destinos e arquivo definidos independentemente das coleções.
 export const homeHero = {
   pt: {
     path: '/',
@@ -462,7 +462,7 @@ export const homeHero = {
     action: 'Conheça o C4AI',
     destination: '/pt/sobre/',
     previousAction: 'Saiba mais',
-    image: '/media/d59b07c37db0.png',
+    image: '/media/home-illustration-figma.svg',
     imageWidth: 856,
     imageHeight: 580,
   },
@@ -473,7 +473,7 @@ export const homeHero = {
     action: 'Discover C4AI',
     destination: '/en/about/',
     previousAction: 'About us',
-    image: '/media/d59b07c37db0.png',
+    image: '/media/home-illustration-figma.svg',
     imageWidth: 856,
     imageHeight: 580,
   },

@@ -22,6 +22,12 @@ Os pares indicam tamanho e entrelinha em pixels. A família local Nunito Sans in
 - A escala de espaço combina `--space-1` a `--space-6` com os intervalos de 4, 12, 20 e 28 px. A abertura reserva 48/32 px e as seções usam 40/24 px. O raio padrão é 4 px. Cartões informativos e suportes de ícones usam raios próprios.
 - A grade central tem até 1.216 px e margens de 112 px a 1.440 px. A margem mínima de 24 px cai para 16 px até 600 px. A coluna de artigo, alinhada à esquerda, tem até 800 px.
 
+## Ilustração de Início
+
+Use [Imagem/Início · ilustração](https://www.figma.com/design/KemsrYxKoX7h1XeKTNlKqW/?node-id=4-118) sobre fundo claro. As quatro regiões têm curvas e pontos editáveis. Os cruzamentos densos usam contornos compostos. A cor `marca/ilustracao-inicio` vem de `paleta/abissal` (`#01484E`). A malha verde de fundo é um componente separado.
+
+No site, use `Media.astro` com `/media/home-illustration-figma.svg`, proporção de 856 × 580, fundo transparente e `alt=""` para uso decorativo. A abertura limita a largura a 500 px na segunda coluna. Até 800 px de janela, centraliza a arte com 230 px abaixo da chamada. Preserve o enquadramento ao redimensionar. Consulte a [origem do vetor e a validação](reformulation/2026-12-12-home-illustration/validation.md).
+
 ## Controles e ícones
 
 Use `Icon.astro` dentro de um título, link ou controle identificado por texto. Os 30 SVGs em `src/icons` vêm dos [fundamentos do Figma](https://www.figma.com/design/KemsrYxKoX7h1XeKTNlKqW/?node-id=15-2). Os 18 ícones de interface e oito temas usam máscaras com a cor do texto. Os símbolos compactos de NLP2, ProIndL, OBIA e HarpIA mantêm suas cores. `icons.css` define a área visível de cada vetor. O componente aceita `--icon-size` e não cria uma parada de foco.

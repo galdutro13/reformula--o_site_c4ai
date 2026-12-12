@@ -147,6 +147,12 @@ A nova etapa preserva título e ilustração da Home e substitui somente a chama
 
 Verificar duas colunas em desktop, empilhamento até 800 px na ordem título → chamada → imagem, proporções da imagem sem corte, hierarquia tipográfica, altura natural e largura de 320 px sem transbordamento. Preservar as verificações de cards da Home, logos, heros das outras páginas, metadados, conteúdo histórico e demais requisitos, incluindo publicação em subdiretório. Executar `npm run quality` e registrar resultados e revisão visual reais em [validation.md](reformulation/2026-10-14-home-hero/validation.md), com capturas PT/EN de desktop, tablet e mobile. Nenhuma regra, limite, exclusão, retry ou tag WCAG é relaxado; os resultados anteriores não validam esta etapa automaticamente.
 
+## Ilustração vetorial de Início — 12/12/2026
+
+A [vetorização da ilustração](reformulation/2026-12-12-home-illustration/validation.md) substitui a expectativa manual do PNG pelo SVG exportado do Figma em PT e EN. O teste de configuração verifica a integridade da exportação, dimensões, enquadramento, cor e ausência de imagens incorporadas. Em uma nova exportação, compare o desenho com a referência e documente a procedência antes de atualizar o SHA-256.
+
+O teste em subdiretório verifica o caminho do SVG na raiz, no alias português e na Home inglesa. Os testes de navegador mantêm os cenários anteriores e verificam também a prioridade de carregamento, a largura da arte e a mudança de composição entre 800 e 801 px.
+
 ## Contrato do cabeçalho compartilhado — 14/10/2026
 
 O requisito C16 cobre a permanência do cabeçalho no topo durante a rolagem. Os testes em `tests/e2e/sticky-header.ts` percorrem Sobre/About e artigos com aviso de tradução, exercitam o atalho para o conteúdo, os fragmentos e os controles do menu a 1240 e 1241 px. Em paisagem, verificam a rolagem das opções e o acesso ao controle de fechar. A suíte exerce a navegação com e sem JavaScript.
