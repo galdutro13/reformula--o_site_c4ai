@@ -128,6 +128,26 @@ test('raiz é reservada à Home portuguesa; caminhos localizados continuam váli
   }
 });
 
+test('o HTML distingue atributos de evento de texto e parâmetros de links', () => {
+  const valid =
+    '<a href="https://example.org/inscricao?online=1&amp;onclick=2">Inscrição</a>';
+  for (const html of [valid, '<pre><code>online=1</code></pre>'])
+    assert.ok(blockSchema.safeParse({ type: 'html', html }).success, html);
+  for (const html of [
+    '<p><a href="https://example.org/?online=1" onClick = "acao()">Link</a></p>',
+    "<img alt='exemplo' onerror=acao()>",
+    '<body onload="acao()">',
+    '<a href="java&#115;cript:acao()">Link</a>',
+    '<iframe src="https://example.org"></iframe>',
+    '<style>body { display: none }</style>',
+  ])
+    assert.equal(
+      blockSchema.safeParse({ type: 'html', html }).success,
+      false,
+      html,
+    );
+});
+
 test('a exceção de Home não aceita grupos ou painéis vazios nem HTML inseguro', () => {
   const invalidBlocks = [
     { type: 'group', layout: 'section', children: [] },

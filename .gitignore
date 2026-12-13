@@ -9,3 +9,7 @@ test-results/
 !.env.example
 .DS_Store
 *.log
+
+# Textos pessoais fora da publicação e do versionamento.
+rascunhos/*
+!rascunhos/.gitkeep

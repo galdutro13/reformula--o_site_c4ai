@@ -240,7 +240,7 @@ A aprovação editorial de 06/10 limita-se aos textos e às mudanças explicitam
 
 ## Fora desta etapa
 
-React, Tailwind, backend, banco de dados, CMS, autenticação e deploy automático. Nenhuma dependência nova foi instalada na migração. Lighthouse CI, mutação, comparação automatizada de screenshots, medição global de cobertura e ferramentas de fronteiras arquiteturais não são dependências deste projeto.
+React, Tailwind, backend, banco de dados, CMS, autenticação e publicação automática no servidor da USP. Nenhuma dependência nova foi instalada na migração. Lighthouse CI, mutação, comparação automatizada de screenshots, medição global de cobertura e ferramentas de fronteiras arquiteturais não são dependências deste projeto.
 
 As rotas futuras não são usadas como origem da suíte. `tests/e2e/requirements.ts` é um contrato independente: excluir uma página ou uma entrada do mapa não altera as expectativas obrigatórias. Mudanças de requisitos devem ser explicadas no PR, junto com seus novos testes.
 
@@ -299,3 +299,11 @@ O índice do acervo usa as âncoras públicas existentes e inclui a seção de i
 A listagem PT/EN segue o padrão de Sobre e Pesquisas. O título da página, os títulos das seções, os atalhos, os links do acervo e dos canais, as datas, os créditos e as descrições usam Nunito Sans regular (400). Os títulos dos grupos de eventos usam 400. Os títulos dos cartões, o rótulo da busca e o do índice usam negrito (700). Na paginação, o destino atual recebe peso 700 e os demais usam 400. Os títulos dos cartões conservam o mesmo peso nas duas páginas.
 
 Na primeira página, a busca fica à direita do título em telas acima de 760 px. Em telas menores e na segunda página, fica abaixo dele. O título e o campo mantêm suas posições e dimensões ao digitar, exibir resultados e limpar a consulta. A ação “Limpar busca” / “Clear search” apaga a consulta e devolve o foco ao campo. O título dos canais segue a escala das seções principais. No celular, o cabeçalho da imprensa usa a superfície neutra dos grupos do acervo.
+
+## Publicação editorial — 13/12/2026
+
+Os números de 11/12 descrevem o acervo de referência. Novas publicações seguem o [manual do administrador](../MANUAL-DE-PUBLICACAO.md) e devem entrar sem edição do código ou das referências históricas. O site permanece estático. A prévia aceita rascunhos identificados, mas qualquer rascunho ativo bloqueia a compilação. A pasta de guarda e os modelos ficam fora do conteúdo publicado.
+
+O idioma das notícias vem da pasta. Nomes iguais em PT e EN formam pares. Eventos e imprensa aparecem nos idiomas dos títulos fornecidos no mesmo arquivo. Cada grupo é exibido em ordem cronológica decrescente, preservando a ordem histórica em empates. As notícias mantêm oito entradas por página cheia e cinco publicações recentes. Se uma listagem paginada não tiver equivalente, o seletor leva ao início da outra listagem e o HTML não declara alternativas inexistentes.
+
+A busca local por idioma inclui também resumo e autoria de novas notícias, títulos e créditos de eventos e imprensa e a categoria dos eventos. Os resultados distinguem páginas internas de destinos externos diretos. O acervo e os links funcionam sem JavaScript.

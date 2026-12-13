@@ -9,6 +9,8 @@
     "npm": "11.19.0"
   },
   "scripts": {
+    "visualizar": "node scripts/astro.mjs visualizar local",
+    "gerar": "node --env-file-if-exists=.env scripts/astro.mjs build production",
     "dev": "node --env-file-if-exists=.env scripts/astro.mjs dev local",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
@@ -23,7 +25,9 @@
     "quality": "npm run format:check && npm run lint && npm run check && npm run test:config && npm run test:e2e"
   },
   "dependencies": {
-    "astro": "7.3.2"
+    "astro": "7.3.2",
+    "satteri": "0.10.5",
+    "sharp": "0.35.4"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.10",

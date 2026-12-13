@@ -2,7 +2,14 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NewsArchive from './NewsArchive.astro';
 import NewsSearch from './NewsSearch.astro';
-import { articles, getPage } from '../content/editorial';
+import {
+  articles,
+  getPage,
+  isListed,
+  newsPages,
+  publishedArchive,
+  pageSize,
+} from '../content/editorial';
 import { labels } from '../i18n/navigation';
 import { newsCopy, publicationDateFormatter } from '../i18n/news';
 import {
@@ -22,18 +29,17 @@ const { locale, page = 1 } = Astro.props;
 const t = labels[locale];
 const copy = newsCopy[locale];
 const entry = await getPage('news', locale);
-const archive = entry.newsArchive;
-if (!archive) throw new Error(`Acervo de notícias ausente: ${locale}`);
+const archive = await publishedArchive(locale);
 const all = await articles(locale);
-const listed = all.filter((a) => a.categories.some((c) => c.label === t.news));
-const pages = Math.ceil(listed.length / 8);
-const associated = all.filter((a) => !listed.includes(a));
-const shown = listed.slice((page - 1) * 8, page * 8);
+const listed = all.filter(isListed);
+const pages = Math.ceil(listed.length / pageSize);
+const associated = all.filter((a) => !isListed(a));
+const shown = listed.slice((page - 1) * pageSize, page * pageSize);
 const suffix = page > 1 ? `page/${page}/` : '';
-const translations: Translations = {
-  pt: routes.news.pt + suffix,
-  en: routes.news.en + suffix,
-};
+const other = locale === 'pt' ? 'en' : 'pt';
+const translations: Translations = { [locale]: routes.news[locale] + suffix };
+if (page <= (await newsPages(other)))
+  translations[other] = routes.news[other] + suffix;
 const overview = page === 1;
 const NewsHeading = overview ? 'h2' : 'h1';
 const CardHeading = overview ? 'h3' : 'h2';

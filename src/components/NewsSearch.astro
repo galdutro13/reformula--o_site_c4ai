@@ -1,7 +1,7 @@
 ---
 import { getEntry } from 'astro:content';
 import { searchSegments, type SearchItem } from '../search/segments';
-import { articles } from '../content/editorial';
+import { articles, publishedArchive } from '../content/editorial';
 import { contentUrl } from '../i18n/routes';
 import { newsCopy } from '../i18n/news';
 import { labels } from '../i18n/navigation';
@@ -14,16 +14,38 @@ const t = labels[locale];
 const copy = newsCopy[locale];
 const all = await articles(locale);
 const index: SearchItem[] = await Promise.all(
-  all.map(async (a) => ({
+  all.map(async (a): Promise<SearchItem> => ({
     title: a.title,
     path: contentUrl(a.path),
-    segments: await searchSegments(a.blocks, async (ref) => {
-      const entry = await getEntry('challenges', ref);
-      if (!entry) throw new Error(`Desafio ausente: ${ref}`);
-      return entry.data.blocks;
-    }),
+    segments: [
+      ...(a.markdown
+        ? [{ format: 'text' as const, value: a.description + ' ' + a.author }]
+        : []),
+      ...(await searchSegments(a.blocks, async (ref) => {
+        const entry = await getEntry('challenges', ref);
+        if (!entry) throw new Error(`Desafio ausente: ${ref}`);
+        return entry.data.blocks;
+      })),
+    ],
   })),
 );
+const archive = await publishedArchive(locale);
+for (const section of [...archive.events, archive.press]) {
+  for (const row of section.records) {
+    index.push({
+      title: row.title,
+      path: row.href,
+      externalLabel: t.external,
+      segments: [
+        { format: 'text', value: row.credits ?? '' },
+        {
+          format: 'text',
+          value: section === archive.press ? '' : section.title,
+        },
+      ],
+    });
+  }
+}
 ---
 
 <div class="news-search" data-news-search>
@@ -88,7 +110,9 @@ const index: SearchItem[] = await Promise.all(
           const li = document.createElement('li');
           const a = document.createElement('a');
           a.href = item.path;
-          a.textContent = item.title;
+          a.textContent = item.externalLabel
+            ? item.title + ' (' + item.externalLabel + ')'
+            : item.title;
           li.append(a);
           output.append(li);
         });

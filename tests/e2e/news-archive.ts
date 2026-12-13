@@ -14,6 +14,59 @@ async function expectWeight(elements: Locator, weight: '400' | '700') {
   expect(weights, elements.toString()).toEqual([weight]);
 }
 
+async function assertArchiveRecords(
+  section: Locator,
+  expected: { id: string; count: number; sha256: string },
+  pt: boolean,
+) {
+  const rows = await section.locator('li').evaluateAll((elements) =>
+    elements.map((row) => ({
+      index: row.getAttribute('data-historical-index'),
+      title: row.querySelector('a')!.textContent!.trim(),
+      href: row.querySelector('a')!.getAttribute('href'),
+      date: row.querySelector('time')!.dateTime,
+      label: row.querySelector('time')!.textContent!.trim(),
+      credits: row.querySelector('p')?.textContent?.trim() ?? '',
+    })),
+  );
+  const formatter = new Intl.DateTimeFormat(pt ? 'pt-BR' : 'en-GB', {
+    timeZone: 'UTC',
+    day: '2-digit',
+    month: pt ? '2-digit' : 'short',
+    year: 'numeric',
+  });
+  const dates = rows.map((row) => row.date);
+  expect(dates).toEqual([...dates].sort().reverse());
+  for (const row of rows) {
+    expect(row.title).not.toBe('');
+    expect(row.href).toMatch(/^https?:\/\//);
+    expect(row.label).toBe(formatter.format(new Date(row.date)));
+  }
+
+  // A assinatura preserva a ordem de origem, inclusive os dois registros de
+  // imprensa de setembro e outubro de 2021 exibidos agora em ordem cronológica.
+  const history = rows.filter((row) => row.index !== null);
+  const original = [...history].sort(
+    (a, b) => Number(a.index) - Number(b.index),
+  );
+  expect(original.map((row) => row.index)).toEqual(
+    Array.from({ length: expected.count }, (_, i) => String(i)),
+  );
+  expect(history).toEqual(
+    [...original].sort((a, b) => b.date.localeCompare(a.date)),
+  );
+  const records = original.map(({ title, href, date, credits }) => [
+    title,
+    href,
+    date,
+    credits,
+  ]);
+  expect(
+    createHash('sha256').update(JSON.stringify(records)).digest('hex'),
+    expected.id,
+  ).toBe(expected.sha256);
+}
+
 for (const locale of ['pt', 'en']) {
   const pt = locale === 'pt';
   const path = pt ? '/pt/noticias/' : '/en/news/';
@@ -143,23 +196,9 @@ for (const locale of ['pt', 'en']) {
     for (const [index, expected] of groups.entries()) {
       const section = sections.nth(index);
       await expect(section).toHaveAttribute('aria-labelledby', expected.id);
-      const records = await section
-        .locator('li')
-        .evaluateAll((rows) =>
-          rows.map((row) => [
-            row.querySelector('a')!.textContent!.trim(),
-            row.querySelector('a')!.getAttribute('href'),
-            row.querySelector('time')!.dateTime,
-            row.querySelector('p')?.textContent?.trim() ?? '',
-          ]),
-        );
-      expect(records).toHaveLength(expected.count);
-      expect(
-        createHash('sha256').update(JSON.stringify(records)).digest('hex'),
-        expected.id,
-      ).toBe(expected.sha256);
+      await assertArchiveRecords(section, expected, pt);
     }
-    const rows = page.locator('.archive-entries li');
+    const rows = page.locator('.archive-entries li[data-historical-index]');
     for (const [name, url, date] of [
       [
         /congresso brasileiro de sistemas inteligentes|brazilian conference on intelligent systems/i,
@@ -231,7 +270,9 @@ for (const locale of ['pt', 'en']) {
         : ['News', 'Event history', 'Press', 'Channels'],
     );
     await expect(page.getByRole('searchbox')).toHaveAccessibleName(
-      pt ? 'Buscar em notícias e artigos' : 'Search news and articles',
+      pt
+        ? 'Buscar em notícias, eventos e imprensa'
+        : 'Search news, events and press',
     );
     for (const [index, id] of targets.entries()) {
       const link = links.nth(index);

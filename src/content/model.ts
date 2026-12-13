@@ -1,4 +1,5 @@
 import { z } from 'astro/zod';
+import { htmlToHast, type HastNode } from 'satteri';
 import { teams, type TeamProject } from './teams.ts';
 
 export interface DetailsBlock {
@@ -49,6 +50,20 @@ const detailsSchema = z.object({
   children: z.array(z.lazy(() => blockSchema)).min(1),
 });
 
+// Verifique nomes de atributos reais. Um parâmetro como ?online=1 no
+// valor de href não é um manipulador de evento.
+function staticMarkup(node: HastNode): boolean {
+  if (node.type === 'element') {
+    if (['script', 'iframe', 'style'].includes(node.tagName)) return false;
+    for (const [name, value] of Object.entries(node.properties)) {
+      if (/^on\w+/i.test(name)) return false;
+      if (/javascript:/i.test(String(value).replace(/[\t\n\r]/g, '')))
+        return false;
+    }
+  }
+  return !('children' in node) || node.children.every(staticMarkup);
+}
+
 export const blockSchema: z.ZodType<Block> = z.lazy(() =>
   z.discriminatedUnion('type', [
     z.object({
@@ -65,8 +80,11 @@ export const blockSchema: z.ZodType<Block> = z.lazy(() =>
         .string()
         .min(1)
         .refine(
+          // O analisador de fragmentos descarta as tags do documento e
+          // seus atributos. Elas não pertencem a um bloco de conteúdo.
           (value) =>
-            !/<(?:script|iframe|style)\b|\bon\w+\s*=|javascript:/i.test(value),
+            !/<(?:html|head|body)\b/i.test(value) &&
+            staticMarkup(htmlToHast(value, { fragment: true })),
           'HTML editorial deve conter somente marcação segura e estática',
         ),
     }),

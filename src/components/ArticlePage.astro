@@ -11,12 +11,16 @@ import Media from './Media.astro';
 import {
   articles,
   articleTranslations,
-  type Editorial,
+  type Article,
 } from '../content/editorial';
 import { labels } from '../i18n/navigation';
-import { contentUrl, pagePath } from '../i18n/routes';
+import {
+  readEditorialImage,
+  enrichEditorialImages,
+} from '../../scripts/editorial-images.ts';
+import { contentUrl, pagePath, withBase } from '../i18n/routes';
 interface Props {
-  entry: Editorial;
+  entry: Article;
 }
 const { entry } = Astro.props;
 const all = await articles();
@@ -37,7 +41,18 @@ const repeatsCover =
   readFileSync(join('public', entry.image)).equals(
     readFileSync(join('public', first.src)),
   );
+const cover =
+  entry.markdown && entry.image ? await readEditorialImage(entry.image) : null;
 const body = repeatsCover ? entry.blocks.slice(1) : entry.blocks;
+const content = entry.markdown
+  ? await Promise.all(
+      body.map(async (block) =>
+        block.type === 'html'
+          ? { ...block, html: await enrichEditorialImages(block.html) }
+          : block,
+      ),
+    )
+  : body;
 ---
 
 <BaseLayout
@@ -53,31 +68,64 @@ const body = repeatsCover ? entry.blocks.slice(1) : entry.blocks;
         <a href={pagePath('news', entry.locale)}>{t.news}</a>
         <h1>{entry.title}</h1>
         <p>
-          <a href={entry.authorUrl}>{entry.author}</a> ·{' '}
+          {entry.author && (
+            <>
+              {entry.authorUrl ? (
+                <a href={entry.authorUrl}>{entry.author}</a>
+              ) : (
+                entry.author
+              )}
+              {' · '}
+            </>
+          )}
           <time datetime={entry.date}>{date(entry.date)}</time>
         </p>
       </div>
-      {entry.image && (
-        <Media class="article-cover" src={entry.image} alt="" loading="eager" />
+      {cover ? (
+        <img
+          class="article-cover"
+          src={withBase('/media/noticias/' + entry.image)}
+          width={cover.width}
+          height={cover.height}
+          alt={entry.imageAlt ?? ''}
+          loading="eager"
+        />
+      ) : (
+        entry.image && (
+          <Media
+            class="article-cover"
+            src={entry.image}
+            alt=""
+            loading="eager"
+          />
+        )
       )}
       <div class="source-content">
-        <Content blocks={body} locale={entry.locale} />
+        <Content blocks={content} locale={entry.locale} />
       </div>
-      <div class="article-meta">
-        <h2>{t.categories}</h2>
-        <ul>
-          {entry.categories.map((c) => (
-            <li>
-              <a href={c.href}>
-                {c.label} ({t.external})
-              </a>
-            </li>
-          ))}
-        </ul>
-        <a href={entry.source}>
-          {t.source} <Icon kind="directions" />
-        </a>
-      </div>
+      {(entry.categories.length > 0 || entry.source) && (
+        <div class="article-meta">
+          {entry.categories.length > 0 && (
+            <>
+              <h2>{t.categories}</h2>
+              <ul>
+                {entry.categories.map((c) => (
+                  <li>
+                    <a href={c.href}>
+                      {c.label} ({t.external})
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {entry.source && (
+            <a href={entry.source}>
+              {t.source} <Icon kind="directions" />
+            </a>
+          )}
+        </div>
+      )}
       <nav
         class="article-navigation"
         aria-label={

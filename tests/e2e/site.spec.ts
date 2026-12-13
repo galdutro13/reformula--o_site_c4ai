@@ -14,7 +14,8 @@ import {
 } from './requirements';
 import editorial from './editorial-requirements.json' with { type: 'json' };
 import articleRequirements from './article-requirements.json' with { type: 'json' };
-import { assertPublication } from './design-system';
+import { assertPublication, publicationRows } from './design-system';
+import { additionalNewsPages } from './compiled-news';
 import newsOrder from './news-order.json' with { type: 'json' };
 import { assertSharedEditorial } from './editorial-update';
 import './news-archive';
@@ -43,7 +44,7 @@ test.beforeEach(async ({ page }) => {
 });
 async function assertCanonicalLinks(
   page: Page,
-  required: RequiredPage,
+  required: Pick<RequiredPage, 'path' | 'lang' | 'pair'>,
   canonical: string,
 ) {
   if (required.path === '/404.html') {
@@ -115,7 +116,7 @@ for (const required of requiredPages) {
       await expect(page.locator('.article-heading')).toContainText(
         article.author,
       );
-      await assertPublication(page, article.dateLabel);
+      await assertPublication(page, article.path);
     }
     const expected = editorial.find((e) => e.path === canonical);
     if (expected) {
@@ -127,8 +128,13 @@ for (const required of requiredPages) {
         ).toContain(compact(fragment));
     }
   });
-  test(`${required.path}: sem transbordamento`, async ({ page }) => {
-    await page.goto(required.path);
+}
+for (const path of [
+  ...requiredPages.map((entry) => entry.path),
+  ...additionalNewsPages,
+]) {
+  test(`${path}: sem transbordamento`, async ({ page }) => {
+    await page.goto(path);
     for (const width of [page.viewportSize()!.width, 320]) {
       await page.setViewportSize({ width, height: 800 });
       expect(
@@ -139,6 +145,25 @@ for (const required of requiredPages) {
         ),
       ).toBe(true);
     }
+  });
+}
+for (const path of additionalNewsPages) {
+  test(`${path}: publicação adicional e tradução correspondente`, async ({
+    page,
+  }) => {
+    expect((await page.goto(path))?.status()).toBe(200);
+    const pt = path.startsWith('/pt/');
+    const other = pt
+      ? path.replace('/pt/noticias/', '/en/news/')
+      : path.replace('/en/news/', '/pt/noticias/');
+    const pair = additionalNewsPages.includes(other) ? other : undefined;
+    await assertCanonicalLinks(
+      page,
+      { path, lang: pt ? 'pt-BR' : 'en', pair },
+      path,
+    );
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    if (!/\/page\/\d+\/$/.test(path)) await assertPublication(page, path);
   });
 }
 test('favicon versionado entrega o SVG circular preservado', async ({
@@ -187,6 +212,83 @@ for (const required of principalPages) {
     await expect(page).toHaveURL(required.path);
   });
 }
+// Três artigos em PT pertencem ao complemento da migração. Eles continuam
+// disponíveis na busca e em publicações recentes, fora dos cartões paginados.
+const complementary = [
+  {
+    path: '/pt/noticias/projeto-que-utiliza-inteligencia-artificial-pretende-fortalecer-linguas-indigenas-no-brasil/',
+    iso: '2023-05-29',
+  },
+  { path: '/pt/noticias/corpus-carolina-nlp-c4ai/', iso: '2023-05-28' },
+  {
+    path: '/pt/noticias/demonumentara-aplicativo-para-localizacao-de-monumentos-e-patrimonios-arquitetonicos/',
+    iso: '2023-01-17',
+  },
+];
+
+async function assertNewsPagination(page: Page, locale: 'pt' | 'en') {
+  const pt = locale === 'pt';
+  const path = pt ? '/pt/noticias/' : '/en/news/';
+  const other = pt ? complementary : [];
+  const otherPaths = other.map((a) => a.path);
+  const history = articleRequirements
+    .filter((a) => a.locale === locale && !otherPaths.includes(a.path))
+    .map((a) => a.path);
+  const additions = additionalNewsPages.filter(
+    (url) => url.startsWith(path) && !/\/page\/\d+\/$/.test(url),
+  );
+  const allPaths = [...history, ...additions];
+  const recent = await publicationRows(page.locator('.recent-posts li'));
+  expect(
+    await page
+      .locator('.publication-resources ul:not(.recent-posts) a')
+      .evaluateAll((links) => links.map((a) => a.getAttribute('href'))),
+  ).toEqual(otherPaths);
+  const pages = Math.ceil(allPaths.length / 8);
+  const navigation = page.getByRole('navigation', {
+    name: pt ? 'Paginação de notícias' : 'News pagination',
+  });
+  const rows = [];
+  for (let i = 0; i < pages; i++) {
+    const url = path + (i ? `page/${i + 1}/` : '');
+    if (i)
+      await navigation
+        .getByRole('link', {
+          name: (pt ? 'Página ' : 'Page ') + (i + 1),
+          exact: true,
+        })
+        .click();
+    await expect(page).toHaveURL(url);
+    await expect(navigation.getByRole('link')).toHaveCount(pages);
+    await expect(navigation.locator('[aria-current="page"]')).toHaveAttribute(
+      'href',
+      url,
+    );
+    const size = Math.min(8, allPaths.length - i * 8);
+    await expect(page.locator('.news-card')).toHaveCount(size);
+    await expect(
+      page.locator(i ? '.news-card h2 a' : '.news-card h3 a'),
+    ).toHaveCount(size);
+    rows.push(...(await publicationRows(page.locator('.news-card'))));
+  }
+  const paths = rows.map((row) => row.path);
+  expect([...paths].sort()).toEqual(allPaths.sort());
+  expect(paths.filter((url) => history.includes(url)).slice(0, 8)).toEqual(
+    newsOrder[locale],
+  );
+  const dates = rows.map((row) => row.iso);
+  expect(dates).toEqual([...dates].sort().reverse());
+  const allRows = [...rows, ...other].sort((a, b) =>
+    b.iso.localeCompare(a.iso),
+  );
+  expect(recent.map((row) => row.iso)).toEqual(
+    allRows.slice(0, 5).map((row) => row.iso),
+  );
+  expect(new Set(recent.map((row) => row.path)).size).toBe(5);
+  for (const { path, iso } of recent)
+    expect(allRows).toContainEqual(expect.objectContaining({ path, iso }));
+}
+
 for (const locale of ['pt', 'en'] as const) {
   const pt = locale === 'pt';
   test(`${locale}: submenus, âncoras e teclado`, async ({ page }) => {
@@ -265,23 +367,10 @@ for (const locale of ['pt', 'en'] as const) {
   }) => {
     const path = pt ? '/pt/noticias/' : '/en/news/';
     await page.goto(path);
-    await expect(page.locator('.news-card')).toHaveCount(8);
-    expect(
-      await page
-        .locator('.news-card h3 a')
-        .evaluateAll((es) => es.map((e) => e.getAttribute('href'))),
-    ).toEqual(newsOrder[locale]);
     const input = page.getByRole('searchbox');
     if (javaScriptEnabled) await expect(input).toBeEnabled();
     else await expect(input).toBeDisabled();
-    await page
-      .getByRole('navigation', {
-        name: pt ? 'Paginação de notícias' : 'News pagination',
-      })
-      .getByRole('link', { name: pt ? 'Página 2' : 'Page 2' })
-      .click();
-    await expect(page).toHaveURL(path + 'page/2/');
-    await expect(page.locator('.news-card')).toHaveCount(pt ? 3 : 4);
+    await assertNewsPagination(page, locale);
     const unpaired = articleRequirements.find(
       (a) => a.locale === locale && !a.path.includes('luis-lamb'),
     )!;

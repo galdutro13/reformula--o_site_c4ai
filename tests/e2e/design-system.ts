@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { additionalNewsPages } from './compiled-news';
 import articles from './article-requirements.json' with { type: 'json' };
 
 // Expectativas editoriais conferidas contra os rótulos congelados da migração.
@@ -31,11 +32,47 @@ const publicationDates: Record<string, [string, string]> = {
   'outubro 4, 2023': ['2023-10-04', '4 out. 2023'],
 };
 
-export async function assertPublication(page: Page, original: string) {
+function assertPublicationDate(path: string, iso: string, text: string) {
+  const target = articles.find((a) => a.path === path);
+  if (target) {
+    expect([iso, text]).toEqual(publicationDates[target.dateLabel]);
+    return;
+  }
+  expect(additionalNewsPages).toContain(path);
+  expect(iso).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  const published = new Date(iso);
+  expect(published.toISOString().slice(0, 10)).toBe(iso);
+  const label = published.toLocaleDateString(
+    path.startsWith('/pt/') ? 'pt-BR' : 'en-US',
+    {
+      timeZone: 'UTC',
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    },
+  );
+  expect(text).toBe(label.replaceAll(' de ', ' '));
+}
+
+export async function publicationRows(rows: Locator) {
+  const entries = await rows.evaluateAll((items) =>
+    items.map((item) => ({
+      path: item.querySelector('a')!.getAttribute('href')!,
+      iso: item.querySelector('time')!.dateTime,
+      text: item.querySelector('time')!.textContent!.trim(),
+    })),
+  );
+  for (const row of entries) assertPublicationDate(row.path, row.iso, row.text);
+  return entries;
+}
+
+export async function assertPublication(page: Page, path: string) {
   const date = page.locator('.article-heading time');
-  const [iso, local] = publicationDates[original];
-  await expect(date).toHaveAttribute('datetime', iso);
-  await expect(date).toHaveText(local);
+  assertPublicationDate(
+    path,
+    (await date.getAttribute('datetime'))!,
+    (await date.innerText()).trim(),
+  );
   await expect(page.locator('.article-banner')).toHaveCount(0);
   await expect(
     page.locator(
@@ -44,20 +81,13 @@ export async function assertPublication(page: Page, original: string) {
   ).toHaveCount(1);
   const body = await page.locator('.article-body').boundingBox();
   expect(body?.width).toBe(page.viewportSize()!.width === 1440 ? 800 : 358);
-  const recent = await page
-    .locator('.article-resources aside li:has(time)')
-    .evaluateAll((items) =>
-      items.map((li) => ({
-        path: li.querySelector('a')?.getAttribute('href'),
-        iso: li.querySelector('time')?.dateTime,
-        text: li.querySelector('time')?.textContent,
-      })),
-    );
+  const recent = await publicationRows(
+    page.locator('.article-resources aside li:has(time)'),
+  );
   expect(recent).toHaveLength(5);
-  for (const row of recent) {
-    const target = articles.find((a) => a.path === row.path)!;
-    expect([row.iso, row.text]).toEqual(publicationDates[target.dateLabel]);
-  }
+  expect(new Set(recent.map((row) => row.path)).size).toBe(5);
+  const dates = recent.map((row) => row.iso);
+  expect(dates).toEqual([...dates].sort().reverse());
   await expect(
     page.locator('.article-resources [data-embed*="calendar.google.com"]'),
   ).toHaveCount(1);

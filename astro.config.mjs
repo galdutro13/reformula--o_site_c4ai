@@ -5,6 +5,8 @@ import { basePath, productionOrigin } from './scripts/publication.mjs';
 const production = process.env.C4AI_BUILD_KIND === 'production';
 export default defineConfig({
   output: 'static',
+  // Mantém também os blocos de código das notícias no CSS do site.
+  markdown: { syntaxHighlight: false },
   site: production
     ? productionOrigin(process.env.SITE_URL)
     : 'http://127.0.0.1:4321',

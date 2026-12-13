@@ -330,3 +330,29 @@ Nenhuma exclusão, limite de complexidade ou regra de qualidade foi alterada. Pa
 ## Estabilidade da busca de notícias — 12/12/2026
 
 A digitação deslocava o campo da direita para baixo do título. O teste em `news-archive.ts` substitui a expectativa desse deslocamento pela comparação da posição e das dimensões do campo e do título antes, durante e depois da consulta. A verificação cobre PT e EN nas duas páginas, com e sem resultados, e continua exigindo o retorno do foco após a limpeza. Sem JavaScript, o campo permanece desabilitado na posição inicial. As regras, os limites e as exclusões de qualidade permanecem inalterados.
+
+## Crescimento do acervo editorial — 13/12/2026
+
+A adição de publicações torna variáveis as contagens, a composição das páginas e os resultados da busca. A lista obrigatória em `tests/e2e/requirements.ts`, os registros de referência e seus hashes permanecem independentes e intactos. Os testes de navegador passam a verificar também as páginas adicionais encontradas na saída compilada, sem substituir uma única página obrigatória.
+
+- Os 26 artigos conservam os contratos de conteúdo, autoria, datas, rotas e traduções. A paginação percorre todos os cartões e exige os 23 artigos históricos da listagem, a ordem histórica de referência, os três complementares, a cronologia, oito itens por página cheia, a quantidade restante correta e cinco recentes. Novas páginas recebem verificações de datas, metadados, transbordamento e axe.
+- Os 170 registros de eventos e imprensa conservam suas contagens e assinaturas SHA-256 por grupo. Cada registro histórico informa sua posição original em `data-historical-index`. Os testes verificam a sequência completa de índices e restauram a ordem de origem em memória para comparar as assinaturas. Conferem separadamente a ordem visível por data, inclusive 19/10/2021 antes de 27/09/2021 na imprensa em ambos os idiomas, e a estabilidade dos empates.
+- A busca permite novas ocorrências de um termo conhecido. Confere os resultados históricos, a contagem exibida, destinos de eventos e imprensa, identificação externa e ausência de acessos externos durante a pesquisa. A consulta “Lamb” em inglês exige o artigo e o seminário. Permanecem os casos isolados de limites textuais e exclusão de marcação.
+- Os testes de configuração usam modelos e exemplos temporários. Exercitam diagnósticos agrupados, bloqueio de rascunhos, compilação com base, mídia compartilhada, página adicional sem par, preservação da saída em falhas e remoção do último registro sem retenção no cache.
+
+A pasta pessoal `rascunhos/` fica fora das coleções e do Git para evitar a publicação de material inacabado. As pastas ativas e os modelos continuam sujeitos à formatação do projeto. Nenhum limite, regra de lint, requisito de acessibilidade ou tolerância de teste foi flexibilizado.
+
+## Integridade das imagens editoriais
+
+Uma foto truncada pode conservar o cabeçalho com formato e dimensões válidos. A validação editorial usa [`stats()` do Sharp](https://sharp.pixelplumbing.com/api-input/#stats) para ler os pixels de todos os quadros com [`failOn: 'warning'`](https://sharp.pixelplumbing.com/api-constructor/). O projeto declara diretamente `sharp@0.35.4` porque essa verificação é obrigatória. A versão já constava no lockfile como dependência opcional do Astro 7.3.2 e é compatível com o Node 24.21.0 do projeto.
+
+Os testes substituem imagens válidas por cópias incompletas de mesmo nome em JPEG, PNG e WebP. O ensaio de produção usa os primeiros 256 bytes de uma foto compartilhada entre uma capa e o corpo de outra notícia. Exige que a compilação identifique os dois arquivos Markdown e preserve integralmente a saída anterior.
+
+## Validação do Markdown e âncoras das notícias
+
+A prévia e a geração verificam os elementos do Markdown e os atributos do HTML com [Sätteri](https://github.com/bruits/satteri), o [processador padrão do Astro](https://docs.astro.build/en/reference/configuration-reference/#markdownprocessor). O projeto declara diretamente `satteri@0.10.5` para usar `markdownToHast` e `htmlToHast` na validação. Essa é a versão já instalada pelo Astro 7.3.2 via `@astrojs/markdown-satteri@0.4.1`. A declaração fixa a versão usada no build sem adicionar pacotes ao lockfile ou JavaScript ao navegador.
+
+- Os testes de validação diferenciam exemplos de código de títulos de nível 1, HTML livre, links e imagens reais. Os testes do esquema aceitam parâmetros como `?online=1` e rejeitam manipuladores de eventos e endereços executáveis, inclusive com entidades HTML.
+- O teste de compilação isolada verifica os IDs e os links locais no HTML gerado na raiz e em `/centro/`. Quando um subtítulo coincidir com `main` ou `news-query`, apenas a âncora conflitante e os links para ela no corpo da notícia mudam. O teste inclui títulos repetidos, outro subtítulo com o prefixo de substituição, o atalho de acessibilidade e um link externo com o mesmo fragmento.
+
+As verificações acrescentam cobertura sem alterar limites, exclusões ou o inventário histórico.

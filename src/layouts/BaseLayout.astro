@@ -75,7 +75,9 @@ const paired = Boolean(translations.pt && translations.en);
     </a>
     <Header
       locale={locale}
-      translations={translations}
+      translations={
+        pageId === 'news' ? { ...routes.news, ...translations } : translations
+      }
       currentPath={currentPath}
     />
     <main id="main" tabindex="-1">

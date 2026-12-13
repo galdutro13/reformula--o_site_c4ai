@@ -8,6 +8,7 @@ export interface SearchSegment {
 export interface SearchItem {
   title: string;
   path: string;
+  externalLabel?: string;
   segments: SearchSegment[];
 }
 

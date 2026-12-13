@@ -1,5 +1,30 @@
-import { test, expect } from '@playwright/test';
-for (const locale of ['pt', 'en']) {
+import { test, expect, type Page } from '@playwright/test';
+import articles from './article-requirements.json' with { type: 'json' };
+
+const historicalPaths = new Set(articles.map((article) => article.path));
+
+// As publicações novas podem conter os mesmos termos dos registros migrados.
+// Conferir separadamente o conjunto histórico e o total anunciado da lista inteira.
+async function search(page: Page, locale: 'pt' | 'en', query: string) {
+  const input = page.getByRole('searchbox');
+  await expect(input).toBeEnabled();
+  await input.fill(query);
+  const links = await page.locator('.search-results a').evaluateAll((nodes) =>
+    nodes.map((a) => ({
+      href: a.getAttribute('href')!,
+      text: a.textContent!.trim(),
+    })),
+  );
+  const count = links.length;
+  const noun = locale === 'pt' ? 'resultado' : 'result';
+  await expect(page.locator('.search-results li')).toHaveCount(count);
+  await expect(page.getByRole('status')).toHaveText(
+    `${count} ${noun}${count === 1 ? '' : 's'}`,
+  );
+  return links;
+}
+
+for (const locale of ['pt', 'en'] as const) {
   test(`${locale}: busca local e incorporação sob ação explícita`, async ({
     page,
   }) => {
@@ -13,17 +38,38 @@ for (const locale of ['pt', 'en']) {
     await page.goto(locale === 'pt' ? '/pt/noticias/' : '/en/news/');
     expect(external).toEqual([]);
     await expect(page.locator('.external-embed, iframe')).toHaveCount(0);
-    const input = page.getByRole('searchbox');
-    await input.fill(locale === 'pt' ? 'Carolina' : 'Lamb');
+    const pt = locale === 'pt';
+    const hits = await search(page, locale, pt ? 'Carolina' : 'Lamb');
     await expect(page.locator('.search-results')).toBeVisible();
-    await expect(page.locator('.search-results li')).toHaveCount(1);
-    await expect(page.getByRole('status')).toContainText('1');
-    await page.locator('.search-results a').click();
-    await expect(page).toHaveURL(
-      new RegExp(locale === 'pt' ? 'corpus-carolina' : 'luis-lamb'),
-    );
-    await page.getByRole('searchbox').fill('zzzzinexistentezzzz');
-    await expect(page.getByRole('status')).toContainText('0');
+    const article = articles.find(
+      (item) =>
+        item.locale === locale &&
+        item.path.includes(pt ? 'corpus-carolina' : 'luis-lamb'),
+    )!;
+    expect(hits.filter((hit) => historicalPaths.has(hit.href))).toEqual([
+      { href: article.path, text: article.title },
+    ]);
+    await page.locator(`.search-results a[href="${article.path}"]`).click();
+    await expect(page).toHaveURL(article.path);
+    const suffix = pt ? ' (site externo)' : ' (external site)';
+    const seminar = await search(page, locale, 'Lamb');
+    expect(seminar).toContainEqual({
+      href: 'https://youtu.be/7a7vslr1q2w',
+      text:
+        (pt
+          ? 'Modelos probabilísticos computacionais'
+          : 'Computational probabilistic models') + suffix,
+    });
+    const press = await search(page, locale, 'Hi Innovation');
+    expect(press).toContainEqual({
+      href: 'https://youtu.be/1X_0rl4Td_g',
+      text:
+        (pt
+          ? 'Webinar "Hi Innovation" - inteligência artificial com C4AI e IBM'
+          : 'Webinar "Hi Innovation" - artificial intelligence with C4AI and IBM') +
+        suffix,
+    });
+    expect(await search(page, locale, 'zzzzinexistentezzzz')).toEqual([]);
     await expect(page.locator('iframe')).toHaveCount(0);
     expect(external).toEqual([]);
     const embed = page.locator('.external-embed[data-embed]').last();
@@ -92,13 +138,12 @@ for (const { query, title } of searchCases) {
         : route.abort(),
     );
     await page.goto('/pt/noticias/');
-    await page.getByRole('searchbox').fill(query);
-    await expect(page.locator('.search-results a')).toHaveText(
-      title ? [title] : [],
-    );
-    await expect(page.getByRole('status')).toHaveText(
-      title ? '1 resultado' : '0 resultados',
-    );
+    const hits = await search(page, 'pt', query);
+    expect(
+      hits
+        .filter((hit) => historicalPaths.has(hit.href))
+        .map((hit) => hit.text),
+    ).toEqual(title ? [title] : []);
     await page.getByRole('button', { name: 'Limpar busca' }).click();
     await expect(page.getByRole('searchbox')).toBeFocused();
     await expect(page.getByRole('searchbox')).toHaveValue('');
