@@ -3,6 +3,7 @@ import { lstat, readFile, realpath } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { imageMetadata } from 'astro/assets/utils';
 import sharp from 'sharp';
+import { imageFolder } from '../src/content/publication.ts';
 
 export const editorialImageName = /^[a-z0-9_-]+\.(?:jpe?g|png|webp)$/;
 
@@ -12,7 +13,7 @@ async function imageBytes(name: string) {
       `Nome de imagem inválido “${name}”. Use letras minúsculas sem acentos, números, hífen ou sublinhado e a extensão .jpg, .jpeg, .png ou .webp.`,
     );
   }
-  const file = resolve('noticias', 'imagens', name);
+  const file = resolve(imageFolder, name);
   try {
     // Não publique arquivos externos referenciados por links simbólicos.
     if ((await realpath(file)) !== file || !(await lstat(file)).isFile()) {
@@ -21,7 +22,7 @@ async function imageBytes(name: string) {
     return await readFile(file);
   } catch (cause) {
     throw new Error(
-      `Não foi possível ler “noticias/imagens/${name}”. Copie a imagem para essa pasta e confira o nome do arquivo.`,
+      `Não foi possível ler “${imageFolder}/${name}”. Copie a imagem para essa pasta e confira o nome do arquivo.`,
       { cause },
     );
   }
@@ -39,7 +40,7 @@ async function validatePixels(bytes: Buffer, name: string) {
     await sharp(bytes, { failOn: 'warning', pages: -1 }).stats();
   } catch (cause) {
     throw new Error(
-      `A imagem “noticias/imagens/${name}” está incompleta ou danificada. Salve uma nova cópia e tente novamente.`,
+      `A imagem “${imageFolder}/${name}” está incompleta ou danificada. Salve uma nova cópia e tente novamente.`,
       { cause },
     );
   }
@@ -79,7 +80,9 @@ function nameFromTag(tag: string) {
   const name = /\ssrc="\/media\/noticias\/([^"]+)"/.exec(tag)?.[1];
   if (!name || !editorialImageName.test(name) || !/\salt="/.test(tag)) {
     throw new Error(
-      'Confira a imagem no texto. Use ![Descrição da imagem](/media/noticias/foto.jpg) e salve o arquivo em noticias/imagens/.',
+      'Confira a imagem no texto. Use ![Descrição da imagem](/media/noticias/foto.jpg) e salve o arquivo em ' +
+        imageFolder +
+        '/.',
     );
   }
   return name;

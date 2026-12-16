@@ -19,16 +19,16 @@ import process from 'node:process';
 import { test } from 'node:test';
 
 const folders = [
-  'noticias/pt',
-  'noticias/en',
-  'noticias/imagens',
-  'imprensa',
-  'rascunhos',
-  'eventos/seminarios',
-  'eventos/encontros',
-  'eventos/chatgpt',
-  'eventos/mesas-redondas',
-  'eventos/tech-law',
+  'publicacoes/noticias/pt',
+  'publicacoes/noticias/en',
+  'publicacoes/noticias/imagens',
+  'publicacoes/imprensa',
+  'publicacoes/rascunhos',
+  'publicacoes/eventos/seminarios',
+  'publicacoes/eventos/encontros',
+  'publicacoes/eventos/chatgpt',
+  'publicacoes/eventos/mesas-redondas',
+  'publicacoes/eventos/tech-law',
 ];
 const image = 'public/media/06fcd48f000b.jpg';
 
@@ -57,8 +57,8 @@ function prepare(root) {
   }
   for (const folder of folders)
     mkdirSync(join(root, folder), { recursive: true });
-  cpSync(image, join(root, 'noticias/imagens/foto.jpg'));
-  cpSync(image, join(root, 'noticias/imagens/privada.jpg'));
+  cpSync(image, join(root, 'publicacoes/noticias/imagens/foto.jpg'));
+  cpSync(image, join(root, 'publicacoes/noticias/imagens/privada.jpg'));
 }
 
 /** @param {string} root @param {'local' | 'production'} kind @param {boolean} [shouldFail] */
@@ -118,7 +118,7 @@ ${body}
 }
 
 const fixtures = {
-  'noticias/pt/anais.md': article(
+  'publicacoes/noticias/pt/anais.md': article(
     'Anais sintéticos',
     6,
     'autor: Autoria de teste\nimagem: foto.jpg\nimagem_alt: Capa de teste\nfonte: https://example.org/fonte',
@@ -130,13 +130,13 @@ const fixtures = {
       '[Inscrição](https://example.org/inscricao?online=1)',
     ].join('\n\n'),
   ),
-  'noticias/en/anais.md': article(
+  'publicacoes/noticias/en/anais.md': article(
     'Trial proceedings',
     6,
     '',
     'Trial text.\n\n![Inline photo](/media/noticias/foto.jpg)',
   ),
-  'noticias/en/solo.md': article(
+  'publicacoes/noticias/en/solo.md': article(
     'English only',
     5,
     '',
@@ -151,21 +151,21 @@ const fixtures = {
   ),
   ...Object.fromEntries(
     [1, 2, 3, 4, 5].map((day) => [
-      `noticias/pt/teste-${day}.md`,
+      `publicacoes/noticias/pt/teste-${day}.md`,
       article('Teste ' + day, day),
     ]),
   ),
-  'eventos/seminarios/duplo.yaml':
+  'publicacoes/eventos/seminarios/duplo.yaml':
     'titulo: Seminário de teste\ntitulo_en: Test seminar\ndata: "2026-12-07"\nlink: https://youtu.be/XXXXXXXXXXX\ncreditos: Equipe P\ncreditos_en: Team E',
-  'eventos/encontros/unico.yaml':
+  'publicacoes/eventos/encontros/unico.yaml':
     'titulo: Encontro só em português\ndata: 2026-12-06\nlink: https://example.org/encontro',
-  'eventos/tech-law/palestra.yaml':
+  'publicacoes/eventos/tech-law/palestra.yaml':
     'titulo_en: English lecture\ndata: 2026-12-07\nlink: https://example.org/lecture\ncreditos: Ada',
-  'imprensa/entrevista.yml':
+  'publicacoes/imprensa/entrevista.yml':
     'titulo: Entrevista simulada\ntitulo_en: Trial interview\ndata: 2026-12-01\nlink: https://example.org/entrevista\ncreditos: Ana',
-  'imprensa/reportagem.yaml':
+  'publicacoes/imprensa/reportagem.yaml':
     'titulo: Reportagem simulada\ndata: 2026-12-01\nlink: https://example.org/reportagem',
-  'imprensa/avulsa.yaml':
+  'publicacoes/imprensa/avulsa.yaml':
     'titulo_en: Only in English\ndata: 2026-12-02\nlink: https://example.org/press',
 };
 
@@ -311,7 +311,7 @@ test('fluxo editorial isolado com traduções, rascunhos, correções e retirada
     prepare(root);
     write(root, fixtures);
     write(root, {
-      'rascunhos/privado.md': article(
+      'publicacoes/rascunhos/privado.md': article(
         'Texto confidencial',
         1,
         'rascunho: true\nimagem: privada.jpg',
@@ -329,14 +329,15 @@ test('fluxo editorial isolado com traduções, rascunhos, correções e retirada
     assertAnchors(page(dist, 'en/news/solo'));
     assert.ok(!page(dist, 'pt/noticias').includes('Texto confidencial'));
     assert.ok(!existsSync(join(dist, 'rascunhos')));
+    assert.ok(!existsSync(join(dist, 'publicacoes')));
 
     const before = fingerprint(dist);
     // O cabeçalho ainda informa as dimensões, mas faltam os pixels da foto.
-    const photo = join(root, 'noticias/imagens/foto.jpg');
+    const photo = join(root, 'publicacoes/noticias/imagens/foto.jpg');
     writeFileSync(photo, readFileSync(image).subarray(0, 256));
     const damaged = build(root, 'production', true);
-    contains(damaged, 'noticias/pt/anais.md');
-    contains(damaged, 'noticias/en/anais.md');
+    contains(damaged, 'publicacoes/noticias/pt/anais.md');
+    contains(damaged, 'publicacoes/noticias/en/anais.md');
     contains(damaged, 'foto.jpg');
     contains(damaged, 'nova cópia');
     assert.equal(fingerprint(dist), before);
@@ -344,15 +345,20 @@ test('fluxo editorial isolado com traduções, rascunhos, correções e retirada
 
     const localBefore = fingerprint(join(root, '.test-dist'));
     const errors = {
-      'noticias/pt/privado.md': article(
+      'publicacoes/noticias/pt/privado.md': article(
         'Texto confidencial',
         1,
         'rascunho: true',
       ),
-      'noticias/pt/capa.md': article('Capa ausente', 2, 'imagem: ausente.jpg'),
-      'eventos/seminarios/data.yaml':
+      'publicacoes/noticias/pt/capa.md': article(
+        'Capa ausente',
+        2,
+        'imagem: ausente.jpg',
+      ),
+      'publicacoes/eventos/seminarios/data.yaml':
         'titulo: Teste\ndata: 2026-02-30\nlink: https://example.org',
-      'imprensa/link.yaml': 'titulo: Teste\ndata: 2026-02-22\nlink: invalido',
+      'publicacoes/imprensa/link.yaml':
+        'titulo: Teste\ndata: 2026-02-22\nlink: invalido',
     };
     write(root, errors);
     contains(build(root, 'local', true), 'rascunho para false');

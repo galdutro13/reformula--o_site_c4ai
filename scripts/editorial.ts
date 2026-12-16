@@ -3,6 +3,9 @@ import { relative, sep } from 'node:path';
 import { parseFrontmatter } from 'astro/markdown';
 import { z } from 'astro/zod';
 import {
+  draftFolder,
+  editorialPath,
+  imageFolder,
   eventGroups,
   fileStem,
   inspectMarkdown,
@@ -114,7 +117,9 @@ async function checkFields(
   checkDate(frontmatter.data, rawFrontmatter, problems);
   if (frontmatter.rascunho === true && !allowDrafts)
     problems.unshift(
-      'Este arquivo ainda é um rascunho. Após revisar o conteúdo, altere rascunho para false ou remova o campo. Para guardar o texto sem publicá-lo, mova o arquivo para rascunhos/.',
+      'Este arquivo ainda é um rascunho. Após revisar o conteúdo, altere rascunho para false ou remova o campo. Para guardar o texto sem publicá-lo, mova o arquivo para ' +
+        draftFolder +
+        '/.',
     );
   if (markdown) {
     const report = inspectMarkdown(content);
@@ -141,16 +146,16 @@ function checkLocation(
   problems: string[],
 ) {
   const slash = path.lastIndexOf('/');
-  const folder = path.slice(root.length + 1, slash);
+  const folder = path.slice(editorialPath(root).length + 1, slash);
   const filename = path.slice(slash + 1);
   const id = path.replace(/\.[^./]*$/, '');
   const extension = root === 'noticias' ? '.md' : '.yaml';
   if (!locations[root].includes(folder))
     problems.push(
       root === 'imprensa'
-        ? 'Mova o registro para imprensa/, sem subpasta.'
+        ? 'Mova o registro para ' + editorialPath(root) + '/, sem subpasta.'
         : 'Escolha a pasta correta dentro de ' +
-            root +
+            editorialPath(root) +
             '/: ' +
             locations[root].join(', ') +
             '.',
@@ -180,7 +185,7 @@ async function existingArticles() {
   for (const file of await readdir(dir)) {
     if (!file.endsWith('.json')) continue;
     const { locale, id } = JSON.parse(await readFile(dir + '/' + file, 'utf8'));
-    used.add('noticias/' + locale + '/' + id);
+    used.add(editorialPath('noticias/' + locale + '/' + id));
   }
   return used;
 }
@@ -195,13 +200,16 @@ export async function validateEditorial({
   const errors: string[] = [];
   const used = await existingArticles();
   for (const root of Object.keys(locations)) {
-    const files = await readdir(root, { recursive: true, withFileTypes: true });
+    const files = await readdir(editorialPath(root), {
+      recursive: true,
+      withFileTypes: true,
+    });
     for (const file of files) {
       if (file.isDirectory() || file.name.startsWith('.')) continue;
       const path = relative('.', file.parentPath + '/' + file.name)
         .split(sep)
         .join('/');
-      if (path.startsWith('noticias/imagens/')) {
+      if (path.startsWith(imageFolder + '/')) {
         if (/\.(?:md|yaml|yml)$/i.test(path))
           errors.push(
             'Arquivo: ' +

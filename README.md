@@ -6,7 +6,7 @@ Home e Pesquisas já refletem a reformulação de 22/09/2026: duas linhas atuais
 
 ## Publicar notícias, eventos e participações na imprensa
 
-Consulte o [manual do administrador](MANUAL-DE-PUBLICACAO.md). Copie um [modelo](modelos/) para a pasta ativa, preencha os campos e execute `npm run visualizar`. Depois de revisar, retire a marca de rascunho ou guarde o arquivo em `rascunhos/`. Execute `npm run gerar` e [substitua a versão publicada](docs/publishing.md#publicação-manual) pelo conteúdo de `dist/`, removendo os arquivos obsoletos da versão anterior.
+**[Abra o manual do administrador](publicacoes/MANUAL-DE-PUBLICACAO.md)** na pasta [publicacoes/](publicacoes/). Os comandos de prévia e geração funcionam nessa pasta e na raiz do projeto. Copie um [modelo](publicacoes/modelos/) para a pasta ativa, preencha os campos e execute `npm run visualizar`. Depois de revisar, retire a marca de rascunho ou guarde o arquivo em `publicacoes/rascunhos/`. Execute `npm run gerar` e [substitua a versão publicada](docs/publishing.md#publicação-manual) pelo conteúdo de `dist/`, removendo os arquivos obsoletos da versão anterior.
 
 ## Começar
 
@@ -51,20 +51,19 @@ Não é preciso criar `.env` para desenvolver ou executar `quality`. Para prepar
 
 O [guia do Design System Web](docs/design-system.md) relaciona os componentes do Figma aos arquivos Astro e CSS, incluindo as escalas tipográficas, o uso de SVGs e os pontos de mudança de layout.
 
-| Local                                          | Responsabilidade                                                                                                        |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `src/pages/pt/`, `src/pages/en/`               | Entradas das páginas localizadas                                                                                        |
-| `src/pages/index.astro`, `src/pages/404.astro` | Home portuguesa na raiz e erro bilíngue                                                                                 |
-| `src/components/`, `src/layouts/`              | Apresentação reutilizável e documento HTML compartilhado                                                                |
-| `noticias/`, `eventos/`, `imprensa/`           | Novas publicações em Markdown e YAML e imagens locais das notícias                                                      |
-| `rascunhos/`, `modelos/`                       | Arquivos privados ignorados pelo Git em `rascunhos/` e modelos versionados em `modelos/`. Ambos ficam fora das coleções |
-| `src/content/`, `src/content.config.ts`        | Acervo JSON histórico, conteúdo institucional, esquemas e tratamento das coleções                                       |
-| `src/i18n/`                                    | Traduções de interface e correspondência explícita por ID de página                                                     |
-| `src/styles/`                                  | Tokens, CSS por responsabilidade e fontes locais; sem estilos embutidos                                                 |
-| `public/`                                      | Imagens e marcas locais, licença tipográfica; favicon circular do C4AI                                                  |
-| `scripts/`                                     | Execução dos modos Astro e validação de publicação                                                                      |
-| `tests/config/`, `tests/e2e/`                  | Contratos de configuração e site compilado                                                                              |
-| `docs/`, `.github/`                            | Requisitos, decisões, qualidade, publicação e CI                                                                        |
+| Local                                          | Responsabilidade                                                                             |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `src/pages/pt/`, `src/pages/en/`               | Entradas das páginas localizadas                                                             |
+| `src/pages/index.astro`, `src/pages/404.astro` | Home portuguesa na raiz e erro bilíngue                                                      |
+| `src/components/`, `src/layouts/`              | Apresentação reutilizável e documento HTML compartilhado                                     |
+| `publicacoes/`                                 | Manual, modelos, notícias e imagens, eventos, imprensa e rascunhos locais ignorados pelo Git |
+| `src/content/`, `src/content.config.ts`        | Acervo JSON histórico, conteúdo institucional, esquemas e tratamento das coleções            |
+| `src/i18n/`                                    | Traduções de interface e correspondência explícita por ID de página                          |
+| `src/styles/`                                  | Tokens, CSS por responsabilidade e fontes locais; sem estilos embutidos                      |
+| `public/`                                      | Imagens e marcas locais, licença tipográfica; favicon circular do C4AI                       |
+| `scripts/`                                     | Execução dos modos Astro e validação de publicação                                           |
+| `tests/config/`, `tests/e2e/`                  | Contratos de configuração e site compilado                                                   |
+| `docs/`, `.github/`                            | Requisitos, decisões, qualidade, publicação e CI                                             |
 
 ## Exemplos de edição
 
@@ -82,7 +81,7 @@ O [guia do Design System Web](docs/design-system.md) relaciona os componentes do
 
 **Artigos históricos.** `src/content/articles/` contém título, descrição, data original, autoria, categorias, blocos, caminho local e origem. O `id` é o slug da rota. Para uma tradução confirmada, ambos os artigos recebem o mesmo `translationId`; use `null` sem par. O seletor informa a ausência em vez de inventar tradução. `sourceOrder` desempata artigos publicados no mesmo dia conforme a listagem original. Artigos portugueses que a fonte classificava somente como `News` estão em uma listagem complementar, documentada na migração. Novas notícias usam o mesmo nome de arquivo em ambos os idiomas e entram automaticamente na listagem. As referências históricas dos testes permanecem fixas.
 
-**Imagens de notícias.** Use `noticias/imagens/`. O Astro determina as dimensões e gera somente os arquivos referenciados. A validação usa o Sharp para decodificar os pixels e detectar fotos incompletas antes de publicar. Os arquivos aprovados mantêm os bytes originais.
+**Imagens de notícias.** Use `publicacoes/noticias/imagens/`. O Astro determina as dimensões e gera somente os arquivos referenciados. A validação usa o Sharp para decodificar os pixels e detectar fotos incompletas antes de publicar. Os arquivos aprovados mantêm os bytes originais.
 
 **Imagens institucionais e históricas.** Copie o arquivo aprovado para `public/media/`, registre dimensões em `src/data/media.json` e procedência/crédito/licença no registro da migração. Use `Media.astro` ou bloco `image`, com `alt` contextual quando necessário. O build não busca arquivos remotos. Retratos com nome adjacente e ilustrações decorativas não precisam duplicar texto acessível.
 

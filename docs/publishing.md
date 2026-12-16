@@ -2,7 +2,7 @@
 
 ## Configuração
 
-O servidor institucional recebe **somente o conteúdo de `dist/`**. Não instale Node, npm ou dependências do projeto nele. O administrador segue o [manual de publicação](../MANUAL-DE-PUBLICACAO.md). A equipe técnica prepara o ambiente uma vez, confirma o destino com a USP e mantém uma cópia de segurança dos arquivos editoriais.
+O servidor institucional recebe **somente o conteúdo de `dist/`**. Não instale Node, npm ou dependências do projeto nele. O administrador segue o [manual de publicação](../publicacoes/MANUAL-DE-PUBLICACAO.md). A equipe técnica prepara o ambiente uma vez, confirma o destino com a USP e mantém uma cópia de segurança dos arquivos editoriais.
 
 Copie `.env.example` para `.env` e preencha `SITE_URL` com a origem HTTPS confirmada pela equipe responsável. Não há um domínio real presumido nesta base. A variável aceita somente origem, sem usuário/senha, caminho, query, fragmento ou porta não padrão. Domínios locais, IPs e domínios reservados para exemplos são rejeitados.
 
@@ -27,7 +27,9 @@ O teste de publicação incluído em `quality` gera um artefato temporário com 
 
 ## Rotina editorial
 
-`npm run visualizar` inicia o servidor de desenvolvimento local na raiz, com porta preferencial 4322, sem exigir domínio. Confira os conteúdos marcados com `[Rascunho]` ou `[Draft]`. Encerre a prévia antes de gerar. A pasta `rascunhos/` fica fora das coleções e do Git. Mantenha um backup separado.
+Execute `npm run visualizar` e `npm run gerar` na raiz do projeto ou em `publicacoes/`. O npm usa o mesmo projeto nos dois casos. O arquivo `.env` e a saída `dist/` continuam na raiz.
+
+`npm run visualizar` inicia o servidor de desenvolvimento local na raiz, com porta preferencial 4322, sem exigir domínio. Confira os conteúdos marcados com `[Rascunho]` ou `[Draft]`. Encerre a prévia antes de gerar. A pasta `publicacoes/rascunhos/` fica fora das coleções e do Git. Mantenha um backup separado.
 
 `npm run gerar` e `npm run build` executam o mesmo processo de produção. A verificação dos arquivos ativos precede a do domínio. A geração local, a de produção e a verificação estática rejeitam rascunhos ativos. Uma data futura não adia a publicação.
 

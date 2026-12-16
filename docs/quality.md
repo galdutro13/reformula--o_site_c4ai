@@ -340,7 +340,7 @@ A adição de publicações torna variáveis as contagens, a composição das p�
 - A busca permite novas ocorrências de um termo conhecido. Confere os resultados históricos, a contagem exibida, destinos de eventos e imprensa, identificação externa e ausência de acessos externos durante a pesquisa. A consulta “Lamb” em inglês exige o artigo e o seminário. Permanecem os casos isolados de limites textuais e exclusão de marcação.
 - Os testes de configuração usam modelos e exemplos temporários. Exercitam diagnósticos agrupados, bloqueio de rascunhos, compilação com base, mídia compartilhada, página adicional sem par, preservação da saída em falhas e remoção do último registro sem retenção no cache.
 
-A pasta pessoal `rascunhos/` fica fora das coleções e do Git para evitar a publicação de material inacabado. As pastas ativas e os modelos continuam sujeitos à formatação do projeto. Nenhum limite, regra de lint, requisito de acessibilidade ou tolerância de teste foi flexibilizado.
+A pasta pessoal `publicacoes/rascunhos/` fica fora das coleções e do Git para evitar a publicação de material inacabado. As pastas ativas e os modelos continuam sujeitos à formatação do projeto. Nenhum limite, regra de lint, requisito de acessibilidade ou tolerância de teste foi flexibilizado.
 
 ## Integridade das imagens editoriais
 
@@ -356,3 +356,7 @@ A prévia e a geração verificam os elementos do Markdown e os atributos do HTM
 - O teste de compilação isolada verifica os IDs e os links locais no HTML gerado na raiz e em `/centro/`. Quando um subtítulo coincidir com `main` ou `news-query`, apenas a âncora conflitante e os links para ela no corpo da notícia mudam. O teste inclui títulos repetidos, outro subtítulo com o prefixo de substituição, o atalho de acessibilidade e um link externo com o mesmo fragmento.
 
 As verificações acrescentam cobertura sem alterar limites, exclusões ou o inventário histórico.
+
+## Organização da área editorial
+
+Os testes de configuração usam os modelos e os caminhos de entrada em `publicacoes/`. Conferem os caminhos completos nos diagnósticos e exigem que a pasta editorial fique fora da saída publicada. As URLs das páginas e imagens, a lista de páginas obrigatórias e as referências históricas permanecem inalteradas. Ao reorganizar pastas, compare duas gerações com o mesmo domínio e a mesma base e confira a prévia e a geração a partir da raiz e de `publicacoes/`.

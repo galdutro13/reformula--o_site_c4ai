@@ -302,7 +302,7 @@ Na primeira página, a busca fica à direita do título em telas acima de 760 px
 
 ## Publicação editorial — 13/12/2026
 
-Os números de 11/12 descrevem o acervo de referência. Novas publicações seguem o [manual do administrador](../MANUAL-DE-PUBLICACAO.md) e devem entrar sem edição do código ou das referências históricas. O site permanece estático. A prévia aceita rascunhos identificados, mas qualquer rascunho ativo bloqueia a compilação. A pasta de guarda e os modelos ficam fora do conteúdo publicado.
+Os números de 11/12 descrevem o acervo de referência. Novas publicações seguem o [manual do administrador](../publicacoes/MANUAL-DE-PUBLICACAO.md) e devem entrar sem edição do código ou das referências históricas. O site permanece estático. A prévia aceita rascunhos identificados, mas qualquer rascunho ativo bloqueia a compilação. A pasta de guarda e os modelos ficam fora do conteúdo publicado.
 
 O idioma das notícias vem da pasta. Nomes iguais em PT e EN formam pares. Eventos e imprensa aparecem nos idiomas dos títulos fornecidos no mesmo arquivo. Cada grupo é exibido em ordem cronológica decrescente, preservando a ordem histórica em empates. As notícias mantêm oito entradas por página cheia e cinco publicações recentes. Se uma listagem paginada não tiver equivalente, o seletor leva ao início da outra listagem e o HTML não declara alternativas inexistentes.
 

@@ -1,6 +1,8 @@
 # Como publicar no site do C4AI
 
-**Na primeira vez**, peça à equipe técnica que [prepare o computador e o acesso ao servidor](docs/publishing.md). O domínio e a pasta do site ficam no arquivo `.env`. Você pode visualizar o conteúdo antes de definir o domínio.
+Abra a pasta `publicacoes/`, onde está este manual. Todas as pastas de modelos, textos, fotos e rascunhos citadas abaixo ficam aqui.
+
+**Na primeira vez**, peça à equipe técnica que [prepare o computador e o acesso ao servidor](../docs/publishing.md). O domínio e a pasta do site ficam no arquivo `.env`. Você pode visualizar o conteúdo antes de definir o domínio.
 
 ## 1. Escolha o modelo
 
@@ -56,7 +58,7 @@ Se quiser, identifique participantes ou veículos em `creditos`. Esse texto vale
 
 ## 3. Confira a prévia
 
-Abra o terminal na pasta do projeto, onde está este manual. Digite o comando e pressione Enter.
+Abra o terminal em `publicacoes/` ou na pasta do projeto, um nível acima. Digite o comando e pressione Enter.
 
 ```sh
 npm run visualizar
@@ -73,13 +75,13 @@ Os modelos vêm com `rascunho: true`. Esses itens aparecem na prévia e **bloque
 - Para publicar, troque a linha por `rascunho: false`, sem aspas, e salve.
 - Para guardar um texto e publicar os demais, mova o arquivo para `rascunhos/`. Essa pasta fica fora do site e do Git. Guarde uma cópia de segurança separada.
 
-Encerre a prévia e execute o comando abaixo na pasta do projeto.
+Encerre a prévia e execute o comando abaixo no mesmo terminal.
 
 ```sh
 npm run gerar
 ```
 
-Aguarde **Site gerado em** e confira se o destino termina em `dist`. Se ocorrer um erro, **não envie arquivos**. Uma versão anterior pode continuar em `dist/`. Leia o nome do arquivo e a orientação no terminal, corrija a cópia e tente novamente. Para erros de `SITE_URL` ou `BASE_PATH`, peça à equipe técnica que confira o arquivo `.env`.
+Aguarde **Site gerado em** e confira se o destino termina em `dist`. A pasta `dist/` fica ao lado de `publicacoes/`, na pasta do projeto. Se ocorrer um erro, **não envie arquivos**. Uma versão anterior pode continuar em `dist/`. Leia o nome do arquivo e a orientação no terminal, corrija a cópia e tente novamente. Para erros de `SITE_URL` ou `BASE_PATH`, peça à equipe técnica que confira o arquivo `.env`.
 
 ## 5. Publique no servidor da USP
 

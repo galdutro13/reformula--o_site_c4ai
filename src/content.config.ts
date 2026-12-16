@@ -3,6 +3,7 @@ import { glob, type Loader } from 'astro/loaders';
 import {
   newsSchema,
   recordSchema,
+  editorialPath,
   fileCount,
   sources,
   type Source,
@@ -17,7 +18,7 @@ import {
 // a última entrada é removida, glob pode retornar sem descartar o cache.
 function editorialFiles(base: Source): Loader {
   const files = glob({
-    base,
+    base: editorialPath(base),
     pattern: sources[base],
     generateId: ({ entry }) => entry.replace(/\.[^.]+$/, ''),
   });

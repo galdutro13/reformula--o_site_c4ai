@@ -4,6 +4,8 @@ import { locales, type Locale } from '../i18n/ui';
 import { labels } from '../i18n/navigation';
 import { blockSchema, type NewsArchive } from './model';
 import {
+  draftFolder,
+  editorialPath,
   eventGroups,
   inspectMarkdown,
   validDestination,
@@ -77,7 +79,7 @@ async function editorialEntries<T extends Source>(
   if (!import.meta.env.DEV && entries.length !== count)
     throw new Error(
       'Confira os nomes dos arquivos em ' +
-        source +
+        editorialPath(source) +
         '/. O site leu ' +
         entries.length +
         ' de ' +
@@ -112,7 +114,9 @@ function validateStatus(draft: boolean, file?: string) {
   if (draft && !import.meta.env.DEV)
     throw new Error(
       file +
-        ': revise o rascunho e altere rascunho para false ou mova o arquivo para rascunhos/.',
+        ': revise o rascunho e altere rascunho para false ou mova o arquivo para ' +
+        draftFolder +
+        '/.',
     );
 }
 

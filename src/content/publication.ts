@@ -2,6 +2,14 @@ import { globSync } from 'node:fs';
 import { z } from 'astro/zod';
 import { markdownToHast, type HastNode } from 'satteri';
 
+// Caminhos de arquivos relativos à raiz do projeto. As URLs públicas são independentes.
+export function editorialPath(path: string) {
+  return 'publicacoes/' + path;
+}
+
+export const imageFolder = editorialPath('noticias/imagens');
+export const draftFolder = editorialPath('rascunhos');
+
 // Coleções vazias são normais entre a instalação e o primeiro cadastro.
 // O inventário também detecta entradas perdidas durante a compilação.
 export const sources = {
@@ -12,7 +20,7 @@ export const sources = {
 export type Source = keyof typeof sources;
 
 export function fileCount(source: Source) {
-  return globSync(sources[source], { cwd: source }).length;
+  return globSync(sources[source], { cwd: editorialPath(source) }).length;
 }
 
 export const eventGroups = {

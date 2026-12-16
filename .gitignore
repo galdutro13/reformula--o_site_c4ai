@@ -11,5 +11,7 @@ test-results/
 *.log
 
 # Textos pessoais fora da publicação e do versionamento.
-rascunhos/*
-!rascunhos/.gitkeep
+# Proteja também rascunhos locais anteriores à reorganização.
+/rascunhos/*
+/publicacoes/rascunhos/*
+!/publicacoes/rascunhos/.gitkeep
