@@ -5,23 +5,22 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: github-pages
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      artifact_id: ${{ steps.upload.outputs.artifact_id }}
 
     steps:
       - uses: actions/checkout@v7
@@ -45,9 +44,140 @@ jobs:
           BASE_PATH: /reformula--o_site_c4ai/
 
       - uses: actions/upload-pages-artifact@v4
+        id: upload
         with:
           path: dist
+          retention-days: 1
 
-      - name: Publicar
-        id: deployment
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish1.outputs.page_url || steps.publish2.outputs.page_url || steps.publish3.outputs.page_url || steps.publish4.outputs.page_url }}
+    env:
+      ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Conferir pacote (tentativa 1/4)
+        id: check1
+        shell: node {0}
+        env:
+          DELAY: '0'
+        run: &check |
+          const { appendFileSync } = require('node:fs');
+          const { setTimeout: wait } = require('node:timers/promises');
+          const env = process.env;
+          const delay = Number(env.DELAY);
+          const base = env.GITHUB_API_URL + '/repos/' + env.GITHUB_REPOSITORY;
+
+          function stop(reason) {
+            console.error('::error::' + reason);
+            process.exit(1);
+          }
+
+          function retry(reason) {
+            if (delay === 60) stop('Quatro tentativas esgotadas. ' + reason);
+            console.warn('::warning::' + reason + ' Nova tentativa programada.');
+            process.exit(0);
+          }
+
+          async function get(path) {
+            const response = await fetch(base + path, {
+              headers: { Authorization: 'Bearer ' + env.GH_TOKEN, 'Cache-Control': 'no-cache' },
+              signal: AbortSignal.timeout(10000),
+            }).catch(() => retry('Falha de comunicação com a API do GitHub.'));
+            const code = response.status;
+            if ([408, 429].includes(code) || code >= 500)
+              retry('API do GitHub indisponível (HTTP ' + code + ').');
+            if (!response.ok)
+              stop('HTTP ' + code + ' em ' + path + '. Confira as permissões e a configuração.');
+            return response.json().catch(() => retry('Resposta inválida do GitHub.'));
+          }
+
+          async function check() {
+            if (env.PREVIOUS_URL)
+              stop('O Pages já criou a implantação. Confira o erro antes de repetir.');
+            if (!/^\d+$/.test(env.ARTIFACT_ID))
+              stop('O build não informou o identificador do artefato.');
+            console.log('Aguardando ' + delay + 's antes da consulta.');
+            await wait(delay * 1000);
+            const result = await get('/actions/runs/' + env.GITHUB_RUN_ID + '/artifacts?name=github-pages');
+            if (result.total_count === 0)
+              retry('O pacote github-pages ainda não está disponível.');
+            if (result.total_count !== 1)
+              stop('Era esperado um único pacote github-pages nesta execução.');
+            const [artifact] = result.artifacts;
+            if (artifact.name !== 'github-pages' || String(artifact.id) !== env.ARTIFACT_ID)
+              stop('O pacote encontrado não corresponde ao enviado pelo build.');
+            if (artifact.expired)
+              stop('O pacote expirou. Execute o workflow completo para gerar outro.');
+
+            // Uma resposta perdida após a criação não deve provocar outro envio.
+            const { status } = await get('/pages/deployments/' + env.GITHUB_SHA);
+            const previous = ['succeed', 'deployment_failed', 'deployment_cancelled',
+              'deployment_content_failed', 'deployment_lost'].includes(status);
+            if (!['', 'not_found'].includes(status) && (env.PAGES_ATTEMPTED || !previous))
+              stop('Já existe uma implantação para este commit (' + status + '). Confira o Pages.');
+            appendFileSync(env.GITHUB_ENV, 'PAGES_ATTEMPTED=true\n');
+            appendFileSync(env.GITHUB_OUTPUT, 'ready=true\n');
+            console.log('Pacote ' + artifact.id + ' confirmado. Iniciando publicação.');
+          }
+
+          check().catch(error => stop(error.message));
+
+      - name: Publicar (tentativa 1/4)
+        id: publish1
+        if: steps.check1.outputs.ready == 'true'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Conferir pacote (tentativa 2/4)
+        id: check2
+        if: steps.check1.outcome == 'success' && steps.publish1.outcome != 'success'
+        shell: node {0}
+        env:
+          DELAY: '15'
+          PREVIOUS_URL: ${{ steps.publish1.outputs.page_url }}
+        run: *check
+
+      - name: Publicar (tentativa 2/4)
+        id: publish2
+        if: steps.check2.outputs.ready == 'true'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Conferir pacote (tentativa 3/4)
+        id: check3
+        if: steps.check2.outcome == 'success' && steps.publish2.outcome != 'success'
+        shell: node {0}
+        env:
+          DELAY: '30'
+          PREVIOUS_URL: ${{ steps.publish2.outputs.page_url }}
+        run: *check
+
+      - name: Publicar (tentativa 3/4)
+        id: publish3
+        if: steps.check3.outputs.ready == 'true'
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+
+      - name: Conferir pacote (tentativa 4/4)
+        id: check4
+        if: steps.check3.outcome == 'success' && steps.publish3.outcome != 'success'
+        shell: node {0}
+        env:
+          DELAY: '60'
+          PREVIOUS_URL: ${{ steps.publish3.outputs.page_url }}
+        run: *check
+
+      - name: Publicar (tentativa 4/4)
+        id: publish4
+        if: steps.check4.outputs.ready == 'true'
         uses: actions/deploy-pages@v5

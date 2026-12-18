@@ -57,3 +57,9 @@ Ainda desconhecidos: servidor HTTP e versão, domínio e subdiretório finais, a
 ## GitHub Pages
 
 O [workflow de publicação](../.github/workflows/deploy.yml) roda em envios à `main` e por acionamento manual nessa branch. Ele valida a qualidade, gera o site para a origem e o subdiretório do Pages e envia o artefato à hospedagem do GitHub. O fluxo da USP usa a configuração local e a transferência manual descrita acima. Os comandos locais não fazem upload. Registre as alterações editoriais com a equipe responsável pelo repositório para que futuras versões incluam o mesmo acervo.
+
+O job `build` tem 20 minutos para executar `npm run quality`, gerar o site e enviar o pacote `github-pages`, retido por um dia. Só depois do sucesso começa o job `deploy`, com limite de 15 minutos. Ele confere o pacote pelo identificador da mesma execução e consulta o estado da implantação pelo commit. A primeira tentativa é imediata. Se o pacote ainda não aparecer ou a consulta sofrer uma falha temporária, as próximas tentativas aguardam 15, 30 e 60 segundos, respectivamente.
+
+Se a ação de publicação falhar sem devolver a URL, o fluxo consulta novamente o Pages antes de tentar outro envio. A ação oficial não expõe o motivo da falha como saída. Erros de permissão identificados nas consultas, pacote expirado ou divergente e implantação em andamento interrompem o processo. Se a ação já devolveu uma URL e falhou ao acompanhar a implantação, confira o estado no Pages antes de intervir.
+
+Se apenas `deploy` falhar, confira se o commit ainda é o desejado e se o pacote continua disponível. No GitHub Actions, abra a execução e escolha **Re-run failed jobs** para reutilizar o pacote sem repetir os testes. Se o pacote expirou ou foi apagado, inicie uma nova execução completa em `main`.

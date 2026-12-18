@@ -360,3 +360,9 @@ As verificações acrescentam cobertura sem alterar limites, exclusões ou o inv
 ## Organização da área editorial
 
 Os testes de configuração usam os modelos e os caminhos de entrada em `publicacoes/`. Conferem os caminhos completos nos diagnósticos e exigem que a pasta editorial fique fora da saída publicada. As URLs das páginas e imagens, a lista de páginas obrigatórias e as referências históricas permanecem inalteradas. Ao reorganizar pastas, compare duas gerações com o mesmo domínio e a mesma base e confira a prévia e a geração a partir da raiz e de `publicacoes/`.
+
+## Recuperação da publicação no GitHub Pages
+
+O workflow do Pages mantém a cadeia completa de qualidade no job `build`. O job `deploy` depende do sucesso de `build` e pode repetir somente as consultas e a publicação. O workflow independente de qualidade permanece inalterado.
+
+O teste de configuração executa com Node.js o trecho de consulta do workflow com respostas simuladas e esperas virtuais. Confere também a ordem das etapas, as condições de continuidade e o limite de quatro tentativas. Nenhum teste publica no Pages. Para validar a sintaxe do workflow localmente, use `actionlint .github/workflows/deploy.yml`.
