@@ -1,5 +1,6 @@
 import { test, expect, type Page, type Locator } from '@playwright/test';
 import {
+  researchIndex,
   researchSubareas,
   researchTeams,
   aboutUpdate,
@@ -31,20 +32,21 @@ export async function assertSharedEditorial(page: Page, lang: string) {
   await expect(footer).toContainText(
     lang === 'en' ? 'C4AI is hosted by CIAAM' : 'C4AI é sediado no CIAAM',
   );
-  await expect(footer.locator('img')).toHaveCount(2);
-  expect(
-    await footer
-      .locator('img')
-      .evaluateAll((els) => els.map((el) => el.getAttribute('alt'))),
-  ).toEqual(['CIAAM', 'USP']);
-  for (const image of await footer.locator('img').all())
-    await expect(image).toHaveAttribute('src', /^\/media\//);
+  const { logos, social } = await footer.evaluate((element) => ({
+    logos: Array.from(element.querySelectorAll('img'), (image) => ({
+      alt: image.getAttribute('alt'),
+      src: image.getAttribute('src'),
+    })),
+    social: Array.from(element.querySelectorAll('nav a'), (link) =>
+      link.getAttribute('href'),
+    ),
+  }));
+  expect(logos).toEqual([
+    { alt: 'CIAAM', src: expect.stringMatching(/^\/media\//) },
+    { alt: 'USP', src: expect.stringMatching(/^\/media\//) },
+  ]);
   await expect(footer).not.toContainText(/IBM|FAPESP|InovaUSP/);
-  expect(
-    await footer
-      .locator('nav a')
-      .evaluateAll((els) => els.map((el) => el.getAttribute('href'))),
-  ).toEqual(footerSocialLinks);
+  expect(social).toEqual(footerSocialLinks);
   await expect(
     page.locator(
       'header a[href*="#diversidade"], header a[href*="#diversity"], header a[href*="#impacto"], header a[href*="#impact"], header a[href*="/cid/"], header a[href*="/partners/"], header a[href*="/parceiros/"]',
@@ -70,14 +72,59 @@ export async function assertGridColumns(items: Locator, columns: number) {
   }
 }
 
-for (const locale of ['pt', 'en'] as const) {
+export async function assertLeadershipGrid(page: Page, locale: 'pt' | 'en') {
+  const required = aboutUpdate[locale];
+  const stepName = `${locale}: destaques e liderança respeitam colunas e ordem visual`;
+  await test.step(stepName, async () => {
+    const width = page.viewportSize()!.width;
+    const columns = width >= 1100 ? 3 : width > 700 ? 2 : 1;
+    const photos = page.locator(`#${required.leadership} img`);
+    await expect(photos).toHaveCount(6);
+    for (const id of ['leadership-executive', 'leadership-management']) {
+      const groupPhotos = page.locator(`#${required.leadership} #${id} img`);
+      await expect(groupPhotos).toHaveCount(3);
+      await assertGridColumns(groupPhotos, columns);
+    }
+    const promos = page.locator('#Overlappable h3');
+    await expect(promos).toHaveCount(2);
+    await expect(page.locator('#Overlappable h2')).toHaveCount(1);
+    await assertGridColumns(promos, page.viewportSize()!.width > 700 ? 2 : 1);
+  });
+}
+
+export async function assertResearchHistory(page: Page, locale: 'pt' | 'en') {
   const pt = locale === 'pt';
-  test(`${locale}: Macro/OBIA e Micro/HarpIA, grid e links`, async ({
-    page,
-  }) => {
-    const researchPath = pt ? '/pt/pesquisas/' : '/en/research/';
-    const homePath = pt ? '/' : '/en/';
-    await page.goto(homePath);
+  const stepName = `${locale}: histórico omite contatos e preserva equipe e recursos da KEML`;
+  await test.step(stepName, async () => {
+    await expect(page.locator('.current-research #KEML_B_eng')).toHaveCount(0);
+    const keml = page.locator('#previous-research #KEML_B_eng');
+    await expect(keml).toHaveCount(1);
+    await expect(
+      keml.getByRole('heading', { name: 'KEML', exact: true, level: 3 }),
+    ).toBeVisible();
+    await expect(keml.locator('details > summary')).toHaveText(
+      pt ? ['Equipe', 'Recursos'] : ['Team', 'Resources'],
+    );
+    await expect(keml).toContainText('Sarajane Peres');
+    await expect(keml).toContainText('Fabio Cozman');
+    const history = page.locator('#previous-research');
+    await expect(history.locator('a[href^="mailto:" i]')).toHaveCount(0);
+    await expect(history.getByText(/^(Contato|Contact)$/i)).toHaveCount(0);
+    await expect(history).not.toContainText(
+      /Contato a confirmar|Contact to be confirmed|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i,
+    );
+    await expect(
+      keml.locator('details').last().locator('a').first(),
+    ).toHaveAttribute(
+      'href',
+      pt ? 'https://sites.usp.br/keml' : 'https://sites.usp.br/keml/en/keml-en',
+    );
+  });
+}
+
+export async function assertGovernanceLinks(page: Page, locale: 'pt' | 'en') {
+  const stepName = `${locale}: Macro/OBIA e Micro/HarpIA, grid e links`;
+  await test.step(stepName, async () => {
     await expect(page.locator('main')).not.toContainText(
       /Nós nos preocupamos com diversidade e inclusão!|We care about diversity and inclusion!/,
     );
@@ -103,33 +150,47 @@ for (const locale of ['pt', 'en'] as const) {
         .getByRole('link', { name: subarea.title, exact: true });
       await expect(link).toHaveAttribute(
         'href',
-        `${researchPath}#${subarea.anchor}`,
+        `${researchIndex[locale].path}#${subarea.anchor}`,
       );
-      await link.focus();
-      await page.keyboard.press('Enter');
-      await expect(page).toHaveURL(
-        `${origin}${researchPath}#${subarea.anchor}`,
-      );
-      const section = page.locator(`#${subarea.anchor}`);
-      await expect(
-        section.getByRole('heading', {
-          name: subarea.title,
-          exact: true,
-          level: 3,
-        }),
-      ).toBeVisible();
-      await expect(
-        section.getByRole('heading', {
-          name: subarea.projectTitle,
-          exact: true,
-          level: 4,
-        }),
-      ).toBeVisible();
-      await expect(section.locator('.group-records > [id]')).toHaveCount(1);
-      await expect(section.locator(`#${subarea.record}`)).toHaveCount(1);
-      await page.goto(homePath);
     }
-    await page.goto(researchPath);
+  });
+}
+
+export async function assertSubareaDestination(
+  page: Page,
+  locale: 'pt' | 'en',
+  subarea: (typeof researchSubareas)[typeof locale][number],
+) {
+  await test.step(`Destino de ${subarea.title}`, async () => {
+    await expect(page).toHaveURL(
+      `${origin}${researchIndex[locale].path}#${subarea.anchor}`,
+    );
+    const section = page.locator(`#${subarea.anchor}`);
+    await expect(
+      section.getByRole('heading', {
+        name: subarea.title,
+        exact: true,
+        level: 3,
+      }),
+    ).toBeVisible();
+    await expect(
+      section.getByRole('heading', {
+        name: subarea.projectTitle,
+        exact: true,
+        level: 4,
+      }),
+    ).toBeVisible();
+    await expect(section.locator('.group-records > [id]')).toHaveCount(1);
+    await expect(section.locator(`#${subarea.record}`)).toHaveCount(1);
+  });
+}
+
+export async function assertGovernanceOverview(
+  page: Page,
+  locale: 'pt' | 'en',
+) {
+  const pt = locale === 'pt';
+  await test.step(`${locale}: subdivisões de governança e links de HarpIA`, async () => {
     expect(
       await page
         .locator('#governance [id^="governance-"]:not([id$="-title"])')
@@ -162,7 +223,10 @@ for (const locale of ['pt', 'en'] as const) {
     );
     await expect(harpia.locator('a[href^="mailto:"]')).toHaveCount(0);
   });
+}
 
+for (const locale of ['pt', 'en'] as const) {
+  const pt = locale === 'pt';
   test(`${locale}: painéis de equipe exibem somente os nomes na ordem das fontes`, async ({
     page,
   }) => {
@@ -211,19 +275,10 @@ for (const locale of ['pt', 'en'] as const) {
       await expect(region).toBeFocused();
       await expect(region).toHaveCSS('outline-style', 'solid');
       await expect(region).toHaveCSS('overflow-y', 'scroll');
-      if (
-        await region.evaluate(() =>
-          CSS.supports('selector(::-webkit-scrollbar)'),
-        )
-      ) {
-        expect(
-          await region.evaluate(
-            (el) =>
-              Math.round(el.getBoundingClientRect().width) - el.clientWidth,
-          ),
-        ).toBeGreaterThan(0);
-      }
       const dimensions = await region.evaluate((el) => ({
+        supportsScrollbar: CSS.supports('selector(::-webkit-scrollbar)'),
+        scrollbar:
+          Math.round(el.getBoundingClientRect().width) - el.clientWidth,
         height: el.clientHeight,
         full: el.scrollHeight,
         limit: Math.min(
@@ -231,16 +286,21 @@ for (const locale of ['pt', 'en'] as const) {
           innerHeight / 2,
         ),
       }));
+      if (dimensions.supportsScrollbar)
+        expect(dimensions.scrollbar).toBeGreaterThan(0);
       expect(dimensions.full).toBeGreaterThan(dimensions.height);
       expect(
         Math.abs(dimensions.height - dimensions.limit),
       ).toBeLessThanOrEqual(1);
       await page.keyboard.press('End');
+      // Verificar também o fim da rolagem entre as sondagens de 100 e 350 ms.
       await expect
-        .poll(() =>
-          region.evaluate(
-            (el) => el.scrollHeight - el.clientHeight - el.scrollTop,
-          ),
+        .poll(
+          () =>
+            region.evaluate(
+              (el) => el.scrollHeight - el.clientHeight - el.scrollTop,
+            ),
+          { intervals: [100, 50, 50, 150, 250, 500, 1000] },
         )
         .toBeLessThanOrEqual(1);
       await expect(list.locator('li').last()).toBeInViewport();
@@ -254,55 +314,6 @@ for (const locale of ['pt', 'en'] as const) {
       await summary.press('Space');
       await expect(body).toBeHidden();
     }
-  });
-
-  test(`${locale}: histórico omite contatos e preserva equipe e recursos da KEML`, async ({
-    page,
-  }) => {
-    await page.goto(pt ? '/pt/pesquisas/' : '/en/research/');
-    await expect(page.locator('.current-research #KEML_B_eng')).toHaveCount(0);
-    const keml = page.locator('#previous-research #KEML_B_eng');
-    await expect(keml).toHaveCount(1);
-    await expect(
-      keml.getByRole('heading', { name: 'KEML', exact: true, level: 3 }),
-    ).toBeVisible();
-    await expect(keml.locator('details > summary')).toHaveText(
-      pt ? ['Equipe', 'Recursos'] : ['Team', 'Resources'],
-    );
-    await expect(keml).toContainText('Sarajane Peres');
-    await expect(keml).toContainText('Fabio Cozman');
-    const history = page.locator('#previous-research');
-    await expect(history.locator('a[href^="mailto:" i]')).toHaveCount(0);
-    await expect(history.getByText(/^(Contato|Contact)$/i)).toHaveCount(0);
-    await expect(history).not.toContainText(
-      /Contato a confirmar|Contact to be confirmed|[\w.+-]+@[\w.-]+\.[a-z]{2,}/i,
-    );
-    await expect(
-      keml.locator('details').last().locator('a').first(),
-    ).toHaveAttribute(
-      'href',
-      pt ? 'https://sites.usp.br/keml' : 'https://sites.usp.br/keml/en/keml-en',
-    );
-  });
-
-  test(`${locale}: destaques e liderança respeitam colunas e ordem visual`, async ({
-    page,
-  }) => {
-    const required = aboutUpdate[locale];
-    await page.goto(required.path);
-    const width = page.viewportSize()!.width;
-    const columns = width >= 1100 ? 3 : width > 700 ? 2 : 1;
-    const photos = page.locator(`#${required.leadership} img`);
-    await expect(photos).toHaveCount(6);
-    for (const id of ['leadership-executive', 'leadership-management']) {
-      const groupPhotos = page.locator(`#${required.leadership} #${id} img`);
-      await expect(groupPhotos).toHaveCount(3);
-      await assertGridColumns(groupPhotos, columns);
-    }
-    const promos = page.locator('#Overlappable h3');
-    await expect(promos).toHaveCount(2);
-    await expect(page.locator('#Overlappable h2')).toHaveCount(1);
-    await assertGridColumns(promos, page.viewportSize()!.width > 700 ? 2 : 1);
   });
 
   test(`${locale}: Sobre preserva seis lideranças, fotografias, Difusão e contato`, async ({

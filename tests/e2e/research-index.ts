@@ -1,5 +1,10 @@
-import { test, expect, type Locator } from '@playwright/test';
-import { researchIndex, researchHero } from './requirements';
+import { test, expect, type Locator, type Page } from '@playwright/test';
+import {
+  researchIndex,
+  researchHero,
+  languageProjectIllustrations,
+  governanceProjectIllustrations,
+} from './requirements';
 
 async function assertIndexLayout(
   cards: Locator,
@@ -28,12 +33,9 @@ async function assertIndexLayout(
   );
 }
 
-for (const locale of ['pt', 'en'] as const) {
-  const required = researchIndex[locale];
-  test(`${locale}: destaque de pesquisas carrega uma fotografia decorativa local`, async ({
-    page,
-  }) => {
-    await page.goto(required.path);
+export async function assertResearchHero(page: Page, locale: 'pt' | 'en') {
+  const stepName = `${locale}: destaque de pesquisas carrega uma fotografia decorativa local`;
+  await test.step(stepName, async () => {
     const hero = page.locator('.page-research .page-hero');
     const image = hero.locator('img.hero-background');
     await expect(image).toHaveCount(1);
@@ -70,6 +72,121 @@ for (const locale of ['pt', 'en'] as const) {
       );
     await expect(page.locator('.source-gallery')).toHaveCount(0);
     await expect(hero.locator('script, astro-island')).toHaveCount(0);
+  });
+}
+
+export async function assertKeyboardPanel(panel: Locator) {
+  const summary = panel.locator(':scope > summary');
+  await summary.focus();
+  await expect(summary).toBeFocused();
+  await expect(summary).toHaveCSS('outline-style', 'solid');
+  await expect(summary).not.toHaveCSS('outline-width', '0px');
+  await expect(panel.locator(':scope > .panel-body')).toBeHidden();
+  await summary.press('Enter');
+  await expect(panel).toHaveAttribute('open', '');
+  await expect(panel.locator(':scope > .panel-body')).toBeVisible();
+  await summary.press('Space');
+  await expect(panel).not.toHaveAttribute('open');
+  await expect(panel.locator(':scope > .panel-body')).toBeHidden();
+}
+
+type ProjectIllustration =
+  | (typeof languageProjectIllustrations)[number]
+  | (typeof governanceProjectIllustrations)[number];
+
+async function assertIllustration(
+  page: Page,
+  expected: ProjectIllustration,
+  layout: 'square' | 'native',
+) {
+  const card = page.locator(`#${expected.anchor}`);
+  const introduction = card.locator('.project-card-introduction');
+  const image = introduction.locator('img.project-card-illustration');
+  await expect(image).toHaveCount(1);
+  await expect(image).toBeVisible();
+  const attrs = await image.evaluate((el) => ({
+    src: el.getAttribute('src'),
+    alt: el.getAttribute('alt'),
+    hidden: el.getAttribute('aria-hidden'),
+    width: el.getAttribute('width'),
+    height: el.getAttribute('height'),
+  }));
+  expect(attrs, expected.anchor).toEqual({
+    src: expected.src,
+    alt: '',
+    hidden: 'true',
+    width: String(expected.width),
+    height: String(expected.height),
+  });
+  await expect(card.getByRole('img')).toHaveCount(0);
+  await expect
+    .poll(() =>
+      image.evaluate((el: HTMLImageElement) => ({
+        complete: el.complete,
+        width: el.naturalWidth,
+        height: el.naturalHeight,
+      })),
+    )
+    .toEqual({
+      complete: true,
+      width: expected.width,
+      height: expected.height,
+    });
+  const imageBox = (await image.boundingBox())!;
+  const introductionBox = (await introduction.boundingBox())!;
+  const textBox = (await introduction.locator(':scope > div').boundingBox())!;
+  expect(imageBox).not.toBeNull();
+  expect(introductionBox).not.toBeNull();
+  expect(textBox).not.toBeNull();
+  expect(imageBox.x).toBeGreaterThanOrEqual(textBox.x + textBox.width);
+  expect(imageBox.x + imageBox.width).toBeLessThanOrEqual(
+    introductionBox.x + introductionBox.width + 1,
+  );
+  if (layout === 'square') {
+    expect(Math.abs(imageBox.width - imageBox.height)).toBeLessThan(1);
+  } else {
+    expect(Math.abs(imageBox.width - expected.width)).toBeLessThan(1);
+    expect(Math.abs(imageBox.height - expected.height)).toBeLessThan(1);
+    expect(imageBox.y).toBeGreaterThanOrEqual(introductionBox.y);
+    expect(imageBox.y + imageBox.height).toBeLessThanOrEqual(
+      introductionBox.y + introductionBox.height + 1,
+    );
+  }
+}
+
+for (const locale of ['pt', 'en'] as const) {
+  const required = researchIndex[locale];
+  test(`${locale}: cards usam as ilustrações locais do Figma com proporção e decoração preservadas`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(required.path);
+    await test.step(`${locale}: ilustrações quadradas dos projetos de línguas`, async () => {
+      for (const expected of languageProjectIllustrations)
+        await assertIllustration(page, expected, 'square');
+    });
+    const governance = `${locale}: governança usa as ilustrações locais do Figma em tamanho nativo e como decoração`;
+    await test.step(governance, async () => {
+      for (const expected of governanceProjectIllustrations)
+        await assertIllustration(page, expected, 'native');
+    });
+    await test.step('As quatro ilustrações ficam ocultas em 320 px', async () => {
+      await page.setViewportSize({ width: 320, height: 900 });
+      for (const expected of [
+        ...languageProjectIllustrations,
+        ...governanceProjectIllustrations,
+      ])
+        await expect(
+          page.locator(`#${expected.anchor} .project-card-illustration`),
+        ).toBeHidden();
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <=
+            document.documentElement.clientWidth,
+        ),
+      ).toBe(true);
+    });
   });
 
   test(`${locale}: índice de pesquisas com duas áreas e histórico complementar`, async ({

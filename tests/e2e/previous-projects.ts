@@ -1,12 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { assertGridColumns } from './editorial-update';
 import { previousProjects } from './requirements';
 
-for (const locale of ['pt', 'en'] as const) {
-  test(`${locale}: grade responsiva dos projetos anteriores separa a descrição da liderança`, async ({
-    page,
-  }) => {
-    await page.goto(locale === 'pt' ? '/pt/pesquisas/' : '/en/research/');
+export async function assertPreviousProjects(page: Page, locale: 'pt' | 'en') {
+  const stepName = `${locale}: grade responsiva dos projetos anteriores separa a descrição da liderança`;
+  await test.step(stepName, async () => {
     await page.evaluate(() => document.fonts.ready.then(() => true));
     const cards = page.locator('#previous-research').getByRole('article');
     const availableWidth = await page

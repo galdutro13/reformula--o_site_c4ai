@@ -9,161 +9,229 @@ import {
   aboutAnchors,
   newsAnchors,
   researchIndex,
+  aboutIntro,
+  aboutUpdate,
+  governanceProjects,
+  homeHero,
+  homeResearch,
+  languageProjects,
   globalHeader,
   favicon,
 } from './requirements';
 import editorial from './editorial-requirements.json' with { type: 'json' };
 import articleRequirements from './article-requirements.json' with { type: 'json' };
-import { assertPublication, publicationRows } from './design-system';
+import {
+  assertPageHeading,
+  assertPublication,
+  headingPaths,
+  publicationRows,
+} from './design-system';
 import { additionalNewsPages } from './compiled-news';
 import newsOrder from './news-order.json' with { type: 'json' };
-import { assertSharedEditorial } from './editorial-update';
+import {
+  assertGovernanceLinks,
+  assertGovernanceOverview,
+  assertLeadershipGrid,
+  assertResearchHistory,
+  assertSharedEditorial,
+} from './editorial-update';
 import './news-archive';
-import './research-index';
-import './previous-projects';
+import { assertResearchHero } from './research-index';
+import { assertPreviousProjects } from './previous-projects';
 import './harpia';
-import './language-projects';
-import './governance-projects';
-import './home-research';
-import './home-hero';
-import './about-intro';
+import { assertLanguageProjects } from './language-projects';
+import { assertGovernanceProjects } from './governance-projects';
+import { assertHomeResearch } from './home-research';
+import { assertHomeHero } from './home-hero';
+import { assertAboutIntro } from './about-intro';
 import './about-overview';
 import './about-leadership';
-import './about-outreach-contact';
+import { assertOutreachContact } from './about-outreach-contact';
 import './access-entry';
 import './sticky-header';
 import { assertSharedHeader, openMobileHeader } from './header';
 const origin = 'http://127.0.0.1:4321';
+// A barra delimita a origem inteira, inclusive a porta. Só as requisições
+// externas precisam chegar ao callback de interceptação do Playwright.
+const externalRequest = new RegExp(`^(?!${RegExp.escape(origin)}/)`);
 const compact = (value: string) => value.replace(/\s/g, '');
 test.beforeEach(async ({ page }) => {
-  await page.route('**/*', (route) =>
-    new URL(route.request().url()).origin === origin
-      ? route.continue()
-      : route.abort(),
-  );
+  await page.route(externalRequest, (route) => route.abort());
 });
 async function assertCanonicalLinks(
   page: Page,
   required: Pick<RequiredPage, 'path' | 'lang' | 'pair'>,
   canonical: string,
 ) {
-  if (required.path === '/404.html') {
-    await expect(
-      page.locator('link[rel="canonical"],link[rel="alternate"]'),
-    ).toHaveCount(0);
+  const links = await page.evaluate(() => ({
+    canonical: Array.from(
+      document.querySelectorAll('link[rel="canonical"]'),
+      (link) => link.getAttribute('href'),
+    ),
+    alternates: Array.from(
+      document.querySelectorAll('link[rel="alternate"]'),
+      (link) => [link.getAttribute('hreflang'), link.getAttribute('href')],
+    ),
+  }));
+  const missing = required.path === '/404.html';
+  expect(links.canonical).toEqual(missing ? [] : [origin + canonical]);
+  if (missing)
     await expect(page.locator('main [lang="en"]').first()).toBeVisible();
-  } else {
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-      'href',
-      origin + canonical,
+  expect(links.alternates).toHaveLength(required.pair ? 3 : 0);
+  if (required.pair) {
+    const pt = required.lang === 'pt-BR' ? canonical : required.pair;
+    const en = required.lang === 'en' ? required.path : required.pair;
+    expect(links.alternates).toEqual(
+      expect.arrayContaining([
+        ['pt-BR', origin + pt],
+        ['en', origin + en],
+        ['x-default', origin + '/'],
+      ]),
     );
-    await expect(page.locator('link[rel="alternate"]')).toHaveCount(
-      required.pair ? 3 : 0,
-    );
-    if (required.pair) {
-      const pt = required.lang === 'pt-BR' ? canonical : required.pair;
-      const en = required.lang === 'en' ? required.path : required.pair;
-      for (const [lang, path] of Object.entries({
-        'pt-BR': pt,
-        en,
-        'x-default': '/',
-      }))
-        await expect(
-          page.locator(`link[rel="alternate"][hreflang="${lang}"]`),
-        ).toHaveAttribute('href', origin + path);
-    }
   }
 }
+
+async function assertMetadata(page: Page, required: RequiredPage) {
+  const meta = await page.evaluate(() => {
+    const contents = (name: string) =>
+      Array.from(document.querySelectorAll(`meta[name="${name}"]`), (tag) =>
+        tag.getAttribute('content'),
+      );
+    return {
+      language: document.documentElement.getAttribute('lang'),
+      icons: Array.from(
+        document.querySelectorAll('head link[rel~="icon"]'),
+        (link) => ({
+          href: link.getAttribute('href'),
+          type: link.getAttribute('type'),
+        }),
+      ),
+      descriptions: contents('description'),
+      robots: contents('robots'),
+    };
+  });
+  expect(meta.language).toBe(required.lang);
+  expect(meta.icons).toEqual([
+    {
+      href: `${favicon.href}&page=${encodeURIComponent(required.path)}`,
+      type: favicon.type,
+    },
+  ]);
+  if (required.description)
+    expect(meta.descriptions).toEqual([required.description]);
+  else {
+    expect(meta.descriptions).toHaveLength(1);
+    expect(meta.descriptions[0]?.length).toBeGreaterThan(20);
+  }
+  expect(meta.robots).toEqual(['noindex, nofollow']);
+}
+
+async function assertNoOverflow(page: Page) {
+  // Medir depois das verificações que dependem do viewport original.
+  for (const width of [page.viewportSize()!.width, 320]) {
+    await test.step(`Sem transbordamento em ${width} × 800`, async () => {
+      await page.setViewportSize({ width, height: 800 });
+      const { scroll, client } = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+      }));
+      expect(scroll, `${page.url()} em ${width} px`).toBeLessThanOrEqual(
+        client,
+      );
+    });
+  }
+}
+
+// Cada verificação usa o caminho da própria fixture no viewport inicial.
+// Um caminho sem teste obrigatório deve interromper a coleta.
+const sections = [
+  [homeHero, assertHomeHero],
+  [homeResearch, assertHomeResearch],
+  [homeResearch, assertGovernanceLinks],
+  [aboutIntro, assertAboutIntro],
+  [aboutUpdate, assertOutreachContact],
+  [aboutUpdate, assertLeadershipGrid],
+  [researchIndex, assertResearchHero],
+  [languageProjects, assertLanguageProjects],
+  [governanceProjects, assertGovernanceProjects],
+  [governanceProjects, assertGovernanceOverview],
+  [researchIndex, assertResearchHistory],
+  [researchIndex, assertPreviousProjects],
+] as const;
+type PageCheck = (page: Page) => Promise<void>;
+const pageChecks = new Map<string, PageCheck[]>();
+function addPageCheck(path: string, check: PageCheck) {
+  if (!requiredPages.some((entry) => entry.path === path))
+    throw new Error(`Página obrigatória ausente para a verificação: ${path}`);
+  const checks = pageChecks.get(path) ?? [];
+  checks.push(check);
+  pageChecks.set(path, checks);
+}
+for (const path of headingPaths)
+  addPageCheck(path, (page) => assertPageHeading(page, path));
+for (const locale of ['pt', 'en'] as const) {
+  for (const [fixture, check] of sections)
+    addPageCheck(fixture[locale].path, (page) => check(page, locale));
+}
+
 for (const required of requiredPages) {
   const canonical = required.canonical ?? required.path;
   test(`${required.path}: conteúdo, metadados e estrutura`, async ({
     page,
   }) => {
-    expect((await page.goto(required.path))?.status()).toBe(200);
-    await expect(page).toHaveURL(required.path);
-    await expect(page).toHaveTitle(required.title);
-    const icon = page.locator('head link[rel~="icon"]');
-    await expect(icon).toHaveCount(1);
-    await expect(icon).toHaveAttribute(
-      'href',
-      `${favicon.href}&page=${encodeURIComponent(required.path)}`,
-    );
-    await expect(icon).toHaveAttribute('type', favicon.type);
-    await expect(page.locator('html')).toHaveAttribute('lang', required.lang);
-    await expect(page.getByRole('main')).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      required.heading,
-    );
-    const description = page.locator('meta[name="description"]');
-    if (required.description)
-      await expect(description).toHaveAttribute(
-        'content',
-        required.description,
+    await test.step('Conteúdo, metadados e estrutura', async () => {
+      expect((await page.goto(required.path))?.status()).toBe(200);
+      expect(page.url()).toBe(origin + required.path);
+      await expect(page).toHaveTitle(required.title);
+      await assertMetadata(page, required);
+      await expect(page.getByRole('main')).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(
+        required.heading,
       );
-    else
-      expect(
-        (await description.getAttribute('content'))?.length,
-      ).toBeGreaterThan(20);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-      'content',
-      'noindex, nofollow',
-    );
-    await assertCanonicalLinks(page, required, canonical);
-    await assertSharedEditorial(page, required.lang);
-    const article = articleRequirements.find((a) => a.path === required.path);
-    if (article) {
-      await expect(page.locator('.article-heading')).toContainText(
-        article.author,
-      );
-      await assertPublication(page, article.path);
-    }
-    const expected = editorial.find((e) => e.path === canonical);
-    if (expected) {
-      const text = compact((await page.locator('main').textContent()) ?? '');
-      for (const fragment of expected.texts)
-        expect(
-          text,
-          `Trecho obrigatório da fonte ${expected.source}: ${fragment}`,
-        ).toContain(compact(fragment));
-    }
-  });
-}
-for (const path of [
-  ...requiredPages.map((entry) => entry.path),
-  ...additionalNewsPages,
-]) {
-  test(`${path}: sem transbordamento`, async ({ page }) => {
-    await page.goto(path);
-    for (const width of [page.viewportSize()!.width, 320]) {
-      await page.setViewportSize({ width, height: 800 });
-      expect(
-        await page.evaluate(
-          () =>
-            document.documentElement.scrollWidth <=
-            document.documentElement.clientWidth,
-        ),
-      ).toBe(true);
-    }
+      await assertCanonicalLinks(page, required, canonical);
+      await assertSharedEditorial(page, required.lang);
+      const article = articleRequirements.find((a) => a.path === required.path);
+      if (article) {
+        await expect(page.locator('.article-heading')).toContainText(
+          article.author,
+        );
+        await assertPublication(page, article.path);
+      }
+      const expected = editorial.find((e) => e.path === canonical);
+      if (expected) {
+        const text = compact((await page.locator('main').textContent()) ?? '');
+        for (const fragment of expected.texts)
+          expect(
+            text,
+            `Trecho obrigatório da fonte ${expected.source}: ${fragment}`,
+          ).toContain(compact(fragment));
+      }
+    });
+    for (const check of pageChecks.get(required.path) ?? []) await check(page);
+    await assertNoOverflow(page);
   });
 }
 for (const path of additionalNewsPages) {
   test(`${path}: publicação adicional e tradução correspondente`, async ({
     page,
   }) => {
-    expect((await page.goto(path))?.status()).toBe(200);
-    const pt = path.startsWith('/pt/');
-    const other = pt
-      ? path.replace('/pt/noticias/', '/en/news/')
-      : path.replace('/en/news/', '/pt/noticias/');
-    const pair = additionalNewsPages.includes(other) ? other : undefined;
-    await assertCanonicalLinks(
-      page,
-      { path, lang: pt ? 'pt-BR' : 'en', pair },
-      path,
-    );
-    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-    if (!/\/page\/\d+\/$/.test(path)) await assertPublication(page, path);
+    await test.step('Publicação adicional e tradução correspondente', async () => {
+      expect((await page.goto(path))?.status()).toBe(200);
+      const pt = path.startsWith('/pt/');
+      const other = pt
+        ? path.replace('/pt/noticias/', '/en/news/')
+        : path.replace('/en/news/', '/pt/noticias/');
+      const pair = additionalNewsPages.includes(other) ? other : undefined;
+      await assertCanonicalLinks(
+        page,
+        { path, lang: pt ? 'pt-BR' : 'en', pair },
+        path,
+      );
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+      if (!/\/page\/\d+\/$/.test(path)) await assertPublication(page, path);
+    });
+    await assertNoOverflow(page);
   });
 }
 test('favicon versionado entrega o SVG circular preservado', async ({
@@ -210,6 +278,8 @@ for (const required of principalPages) {
       })
       .click();
     await expect(page).toHaveURL(required.path);
+    // A URL pode mudar antes de o navegador terminar de carregar o destino.
+    await page.waitForLoadState('load');
   });
 }
 // Três artigos em PT pertencem ao complemento da migração. Eles continuam
@@ -435,33 +505,38 @@ test('links, âncoras, imagens e arquivos locais de todos os HTML compilados', a
     const path = `/${file.replace(/(^|\/)index\.html$/, '$1')}`;
     await page.goto(path);
     await assertSharedHeader(page);
-    const ids = await page
-      .locator('[id]')
-      .evaluateAll((es) => es.map((e) => e.id));
+    const { ids, urls, missingAlt } = await page.evaluate(() => ({
+      ids: Array.from(document.querySelectorAll('[id]'), (el) => el.id),
+      urls: Array.from(
+        document.querySelectorAll('a[href],img[src],script[src],link[href]'),
+        (el) => el.getAttribute('href') ?? el.getAttribute('src') ?? '',
+      ),
+      missingAlt: Array.from(
+        document.querySelectorAll('img:not([alt])'),
+        (img) => img.getAttribute('src'),
+      ),
+    }));
+    expect(missingAlt, `Imagens sem alt em ${path}`).toEqual([]);
     expect(new Set(ids).size, `IDs duplicados em ${path}`).toBe(ids.length);
     idsByPath.set(path, ids);
-    const urls = await page
-      .locator('a[href],img[src],script[src],link[href]')
-      .evaluateAll((es) =>
-        es.map((e) => e.getAttribute('href') ?? e.getAttribute('src') ?? ''),
-      );
     for (const value of urls) {
       const url = new URL(value, origin + path);
       if (url.origin === origin) destinations.set(url.href, path);
     }
-    const images = page.locator('img');
-    for (const img of await images.all()) {
-      expect(await img.getAttribute('alt')).not.toBeNull();
-    }
   }
+  const checked = new Set<string>();
   for (const [href, from] of destinations) {
     const url = new URL(href);
-    const response = await request.get(url.href);
-    expect(response.status(), `${from} → ${href}`).toBe(200);
     if (url.hash)
       expect(idsByPath.get(url.pathname), `${from} → ${href}`).toContain(
         decodeURIComponent(url.hash.slice(1)),
       );
+    // Cada âncora precisa existir. A requisição HTTP só distingue caminho e consulta.
+    url.hash = '';
+    if (checked.has(url.href)) continue;
+    checked.add(url.href);
+    const response = await request.get(url.href);
+    expect(response.status(), `${from} → ${href}`).toBe(200);
     if (/\.(png|jpe?g|gif|webp|svg)$/.test(url.pathname)) {
       expect(response.headers()['content-type']).toMatch(/^image\//);
       expect((await response.body()).length, href).toBeGreaterThan(100);
@@ -489,6 +564,7 @@ test('par real de artigos: seletor explícito e retorno', async ({ page }) => {
     .getByRole('link', { name: 'Português', exact: true })
     .click();
   await expect(page).toHaveURL(pt.path);
+  await page.waitForLoadState('load');
 });
 
 for (const scenario of [
@@ -531,6 +607,7 @@ for (const scenario of [
     for (const term of scenario.terms)
       await expect(page.locator('main')).toContainText(term);
     for (const [i, anchor] of ['languages', 'governance'].entries()) {
+      if (i > 0) await page.goto(scenario.home);
       const link = cards
         .nth(i)
         .getByRole('link', { name: scenario.titles[i], exact: true });
@@ -541,7 +618,6 @@ for (const scenario of [
       await link.focus();
       await page.keyboard.press('Enter');
       await expect(page).toHaveURL(origin + scenario.research + '#' + anchor);
-      await page.goto(scenario.home);
     }
     await page.goto(scenario.research);
     await expect(page.locator('.current-research')).toHaveCount(2);

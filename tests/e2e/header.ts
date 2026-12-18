@@ -10,16 +10,43 @@ export function tabToLink(browserName: string) {
 }
 
 export async function assertSharedHeader(page: Page) {
-  const header = page.getByRole('banner');
-  await expect(header).toHaveCount(1);
-  await expect(header).toHaveCSS('position', 'sticky');
+  const headers = await page.getByRole('banner').evaluateAll((elements) =>
+    elements.map((header) => ({
+      position: getComputedStyle(header).position,
+      height: header.getBoundingClientRect().height,
+      notice: Boolean(
+        header.querySelector('.desktop-language .translation-missing'),
+      ),
+    })),
+  );
+  expect(headers, page.url()).toHaveLength(1);
+  const { position, height, notice } = headers[0];
+  expect(position, page.url()).toBe('sticky');
   const desktop = page.viewportSize()!.width >= 1241;
-  const notice = header.locator('.desktop-language .translation-missing');
-  const height = (await header.boundingBox())!.height;
-  if (desktop && (await notice.count())) {
+  if (desktop && notice) {
     expect(height, page.url()).toBeGreaterThanOrEqual(112);
   } else {
     expect(height, page.url()).toBe(desktop ? 72 : 64);
+  }
+}
+
+// Os projetos do mesmo modo de JS diferem só pelo viewport. Dividir uma
+// sequência é seguro aqui porque cada tamanho precede uma nova navegação.
+async function checkHeaderWidths(
+  page: Page,
+  path: string,
+  widths: { desktop: number[]; mobile: number[] },
+  check: (width: number) => Promise<void>,
+) {
+  const initial = page.viewportSize()!.width;
+  if (initial !== 1440 && initial !== 390)
+    throw new Error(`Viewport sem matriz de cabeçalho: ${initial}`);
+  for (const width of initial === 1440 ? widths.desktop : widths.mobile) {
+    await test.step(`Cabeçalho em ${width} × 900`, async () => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      await check(width);
+    });
   }
 }
 
@@ -47,21 +74,42 @@ async function visibleMainNavigation(page: Page, locale: 'pt' | 'en') {
 }
 
 async function assertTouchTargets(header: Locator) {
-  for (const control of await header
+  const targets = await header
     .locator('a:visible, summary:visible')
-    .all()) {
-    const box = await control.boundingBox();
-    expect(box).not.toBeNull();
-    const desktopArrow = await control.evaluate(
-      (el) =>
-        el.matches('.desktop-navigation .submenu > summary') &&
-        window.matchMedia('(min-width: 1241px)').matches,
+    .evaluateAll((controls) =>
+      controls.map((el) => {
+        const { width, height } = el.getBoundingClientRect();
+        return {
+          label: el.getAttribute('aria-label') ?? el.textContent?.trim(),
+          width,
+          height,
+          desktopArrow:
+            el.matches('.desktop-navigation .submenu > summary') &&
+            window.matchMedia('(min-width: 1241px)').matches,
+        };
+      }),
     );
+  expect(targets.length).toBeGreaterThan(0);
+  for (const { label, width, height, desktopArrow } of targets) {
     // Autorização posterior: setas desktop de 24 px; o menu móvel continua
     // com alvos de 44 px, sem controles invadindo o espaço entre itens.
-    expect(box!.width).toBeGreaterThanOrEqual(desktopArrow ? 24 : 44);
-    expect(box!.height).toBeGreaterThanOrEqual(44);
+    expect(width, label).toBeGreaterThanOrEqual(desktopArrow ? 24 : 44);
+    expect(height, label).toBeGreaterThanOrEqual(44);
   }
+}
+
+// Só para propriedades estáticas. Durante transições, manter toHaveCSS.
+async function assertStyles(
+  locator: Locator,
+  expected: Record<string, string>,
+) {
+  const actual = await locator.evaluate((el, names) => {
+    const style = getComputedStyle(el);
+    return Object.fromEntries(
+      names.map((name) => [name, style.getPropertyValue(name)]),
+    );
+  }, Object.keys(expected));
+  expect(actual, locator.toString()).toEqual(expected);
 }
 
 async function assertHeaderDimensions(header: Locator, desktop: boolean) {
@@ -230,39 +278,53 @@ async function assertDesktopMenuSpacing(navigation: Locator) {
 
 async function assertMobileNavigationAlignment(navigation: Locator) {
   const geometry = await navigation.evaluate((element) => {
-    const right = element.getBoundingClientRect().right;
+    const box = (node: Element) => {
+      const { x, y, width, height, right } = node.getBoundingClientRect();
+      return { x, y, width, height, right };
+    };
     const centers = Array.from(element.querySelectorAll('.nav-chevron')).map(
       (icon) => {
         const box = icon.getBoundingClientRect();
         return box.left + box.width / 2;
       },
     );
-    const labels = Array.from(element.querySelectorAll(':scope > ul > li')).map(
-      (row) => {
-        const label = row.querySelector(':scope > a')!;
-        const text = Array.from(label.childNodes).find(
-          (node) =>
-            node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
-        )!;
-        const value = text.textContent!;
-        const range = document.createRange();
-        range.setStart(text, value.search(/\S/));
-        range.setEnd(text, value.trimEnd().length);
-        return range.getBoundingClientRect().left;
-      },
-    );
-    return { right, centers, labels };
+    const rows = Array.from(element.querySelectorAll(':scope > ul > li'));
+    const labels = rows.map((row) => {
+      const label = row.querySelector(':scope > a')!;
+      const text = Array.from(label.childNodes).find(
+        (node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
+      )!;
+      const value = text.textContent!;
+      const range = document.createRange();
+      range.setStart(text, value.search(/\S/));
+      range.setEnd(text, value.trimEnd().length);
+      return range.getBoundingClientRect().left;
+    });
+    return {
+      nav: box(element),
+      centers,
+      labels,
+      rows: rows.map((row) => ({
+        ...box(row),
+        links: Array.from(row.querySelectorAll(':scope > a'), box),
+        arrows: Array.from(
+          row.querySelectorAll(':scope > details > summary'),
+          box,
+        ),
+      })),
+    };
   });
   expect(geometry.centers).toHaveLength(2);
   for (const center of geometry.centers)
-    expect(Math.abs(center - geometry.right + 22)).toBeLessThanOrEqual(1);
+    expect(Math.abs(center - geometry.nav.right + 22)).toBeLessThanOrEqual(1);
   expect(
     Math.max(...geometry.centers) - Math.min(...geometry.centers),
   ).toBeLessThan(1);
-  expect(geometry.labels).toHaveLength(4);
+  expect(geometry.rows).toHaveLength(4);
   expect(
     Math.max(...geometry.labels) - Math.min(...geometry.labels),
   ).toBeLessThan(1);
+  return geometry;
 }
 
 for (const locale of ['pt', 'en'] as const) {
@@ -271,9 +333,11 @@ for (const locale of ['pt', 'en'] as const) {
   test(`${locale}: cabeçalho tem composição compacta e menu responsivo com idiomas integrados`, async ({
     page,
   }) => {
-    for (const width of [1440, 1280, 1241, 1240, 1239, 1024, 800, 390, 320]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(required.path);
+    const widths = {
+      desktop: [1440, 1280, 1241],
+      mobile: [1240, 1239, 1024, 800, 390, 320],
+    };
+    await checkHeaderWidths(page, required.path, widths, async (width) => {
       const desktop = width > 1240;
       const header = page.getByRole('banner');
       await expect(
@@ -348,15 +412,21 @@ for (const locale of ['pt', 'en'] as const) {
         exact: true,
       });
       await expect(current).toHaveAttribute('aria-current', 'page');
-      await expect(current).toHaveCSS('font-size', '16px');
-      await expect(current).toHaveCSS('font-weight', '600');
-      await expect(current).toHaveCSS('text-decoration-line', 'none');
-      await expect(alternate).toHaveCSS('font-weight', '400');
-      await expect(alternate).toHaveCSS('color', 'rgb(32, 84, 92)');
+      await assertStyles(current, {
+        'font-size': '16px',
+        'font-weight': '600',
+        'text-decoration-line': 'none',
+      });
+      await assertStyles(alternate, {
+        'font-weight': '400',
+        color: 'rgb(32, 84, 92)',
+      });
       const chip = current.locator('span');
-      await expect(chip).toHaveCSS('background-color', 'rgb(237, 243, 243)');
-      await expect(chip).toHaveCSS('border-radius', '4px');
-      await expect(chip).toHaveCSS('padding-inline', '12px');
+      await assertStyles(chip, {
+        'background-color': 'rgb(237, 243, 243)',
+        'border-radius': '4px',
+        'padding-inline': '12px',
+      });
       expect((await chip.boundingBox())!.height).toBe(44);
       for (const link of [current, alternate]) {
         await link.focus();
@@ -380,7 +450,7 @@ for (const locale of ['pt', 'en'] as const) {
             document.documentElement.clientWidth,
         ),
       ).toBe(true);
-    }
+    });
   });
 
   test(`${locale}: menus Sobre e Notícias funcionam por Enter e Espaço e preservam destinos`, async ({
@@ -456,9 +526,11 @@ for (const locale of ['pt', 'en'] as const) {
       await expect(current).toHaveCount(1);
       await expect(current).toHaveAttribute('href', scenario.href);
       await expect(current).toHaveAttribute('aria-current', scenario.current);
-      await expect(current).toHaveCSS('font-size', '16px');
-      await expect(current).toHaveCSS('font-weight', '700');
-      await expect(current).toHaveCSS('text-decoration-thickness', '2px');
+      await assertStyles(current, {
+        'font-size': '16px',
+        'font-weight': '700',
+        'text-decoration-thickness': '2px',
+      });
     }
     await page.goto('/404.html');
     const navigation = await visibleMainNavigation(page, 'pt');
@@ -503,9 +575,8 @@ for (const locale of ['pt', 'en'] as const) {
   test(`${locale}: links diretos e setas têm funções distintas e estado aberto persistente`, async ({
     page,
   }) => {
-    for (const width of [1440, 390]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(required.path);
+    const widths = { desktop: [1440], mobile: [390] };
+    await checkHeaderWidths(page, required.path, widths, async (width) => {
       await page.mouse.move(0, 0);
       const navigation = await visibleMainNavigation(page, locale);
       if (width === 1440) await assertDesktopArrowSpacing(navigation);
@@ -540,35 +611,33 @@ for (const locale of ['pt', 'en'] as const) {
       await about.focus();
       await about.press('Enter');
       await expect(page).toHaveURL(required.items[1].href);
-    }
+      await page.waitForLoadState('load');
+    });
   });
 
   test(`${locale}: menu estreito usa linhas completas e submenus indentados no fluxo`, async ({
     page,
   }) => {
-    for (const width of [320, 390, 800, 1239, 1240]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(required.path);
+    const widths = { desktop: [1239, 1240], mobile: [320, 390, 800] };
+    await checkHeaderWidths(page, required.path, widths, async () => {
       const navigation = await visibleMainNavigation(page, locale);
       await expect(page.locator('.wordmark')).not.toHaveCSS(
         'position',
         'absolute',
       );
-      await assertMobileNavigationAlignment(navigation);
-      const rows = navigation.locator(':scope > ul > li');
-      await expect(rows).toHaveCount(4);
-      const navBox = (await navigation.boundingBox())!;
-      for (const row of await rows.all()) {
-        const box = (await row.boundingBox())!;
+      const { nav: navBox, rows } =
+        await assertMobileNavigationAlignment(navigation);
+      for (const box of rows) {
         expect(Math.abs(box.x - navBox.x)).toBeLessThanOrEqual(1);
         expect(Math.abs(box.width - navBox.width)).toBeLessThanOrEqual(1);
         expect(box.height).toBeGreaterThanOrEqual(44);
       }
-      for (const row of [rows.nth(1), rows.nth(3)]) {
-        const link = row.locator(':scope > a');
-        const summary = row.locator(':scope > details > summary');
-        const linkBox = (await link.boundingBox())!;
-        const arrowBox = (await summary.boundingBox())!;
+      for (const row of [rows[1], rows[3]]) {
+        expect(row.links).toHaveLength(1);
+        expect(row.arrows).toHaveLength(1);
+        const [linkBox] = row.links;
+        const [arrowBox] = row.arrows;
+        expect(linkBox.width).toBeGreaterThan(0);
         expect(Math.abs(linkBox.x - navBox.x)).toBeLessThanOrEqual(1);
         expect(Math.abs(arrowBox.width - 44)).toBeLessThanOrEqual(1);
         expect(arrowBox.x).toBeGreaterThanOrEqual(linkBox.x + linkBox.width);
@@ -579,19 +648,25 @@ for (const locale of ['pt', 'en'] as const) {
       }
       const about = navigation.locator('details.submenu').first();
       const summary = about.locator(':scope > summary');
-      const following = rows.nth(2);
-      const previousY = (await following.boundingBox())!.y;
+      const following = navigation.locator(':scope > ul > li').nth(2);
+      const previousY = rows[2].y;
       await summary.click();
-      await assertMobileNavigationAlignment(navigation);
+      const expanded = await assertMobileNavigationAlignment(navigation);
       const links = about.locator(':scope > ul');
       const expandedBox = (await links.boundingBox())!;
       const summaryBox = (await summary.boundingBox())!;
       expect(expandedBox.y).toBeGreaterThanOrEqual(
         summaryBox.y + summaryBox.height,
       );
-      expect((await following.boundingBox())!.y).toBeGreaterThan(previousY);
-      for (const link of await links.getByRole('link').all()) {
-        const box = (await link.boundingBox())!;
+      expect(expanded.rows[2].y).toBeGreaterThan(previousY);
+      const linkBoxes = await links.getByRole('link').evaluateAll((items) =>
+        items.map((item) => {
+          const { x, width } = item.getBoundingClientRect();
+          return { x, width };
+        }),
+      );
+      expect(linkBoxes.length).toBeGreaterThan(0);
+      for (const box of linkBoxes) {
         expect(box.x).toBeGreaterThanOrEqual(navBox.x + 8);
         expect(box.x + box.width).toBeLessThanOrEqual(
           navBox.x + navBox.width + 1,
@@ -600,7 +675,7 @@ for (const locale of ['pt', 'en'] as const) {
       await assertTouchTargets(page.getByRole('banner'));
       await summary.click();
       expect((await following.boundingBox())!.y).toBe(previousY);
-    }
+    });
   });
 
   test(`${locale}: C06/C10 respeita movimento reduzido nos chevrons`, async ({
@@ -760,9 +835,8 @@ for (const locale of ['pt', 'en'] as const) {
     page,
     javaScriptEnabled,
   }) => {
-    for (const width of [1241, 1440]) {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(required.path);
+    const widths = { desktop: [1440], mobile: [1241] };
+    await checkHeaderWidths(page, required.path, widths, async (width) => {
       const navigation = await visibleMainNavigation(page, locale);
       const menus = navigation.locator(':scope > ul > li > details');
       const about = menus.nth(0);
@@ -835,6 +909,6 @@ for (const locale of ['pt', 'en'] as const) {
           await page.goto(required.path);
         }
       }
-    }
+    });
   });
 }

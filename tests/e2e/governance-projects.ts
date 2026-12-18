@@ -1,104 +1,18 @@
-import { test, expect, type Locator } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+import { assertKeyboardPanel } from './research-index';
 import {
-  governanceProjectIllustrations,
   governanceProjects,
   languageProjects,
   researchSubareas,
 } from './requirements';
 
-async function assertNativePanel(panel: Locator) {
-  const summary = panel.locator(':scope > summary');
-  await summary.focus();
-  await expect(summary).toBeFocused();
-  await expect(summary).toHaveCSS('outline-style', 'solid');
-  await expect(summary).not.toHaveCSS('outline-width', '0px');
-  await expect(panel.locator(':scope > .panel-body')).toBeHidden();
-  await summary.press('Enter');
-  await expect(panel).toHaveAttribute('open', '');
-  await expect(panel.locator(':scope > .panel-body')).toBeVisible();
-  await summary.press('Space');
-  await expect(panel).not.toHaveAttribute('open');
-}
-
-for (const locale of ['pt', 'en'] as const) {
+export async function assertGovernanceProjects(
+  page: Page,
+  locale: 'pt' | 'en',
+) {
   const required = governanceProjects[locale];
-
-  test(`${locale}: governança usa as ilustrações locais do Figma em tamanho nativo e como decoração`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(required.path);
-    for (const expected of governanceProjectIllustrations) {
-      const card = page.locator(`#${expected.anchor}`);
-      const illustration = card.locator(
-        '.project-card-introduction img.project-card-illustration',
-      );
-      await expect(illustration).toHaveCount(1);
-      await expect(illustration).toBeVisible();
-      await expect(illustration).toHaveAttribute('src', expected.src);
-      await expect(illustration).toHaveAttribute('alt', '');
-      await expect(illustration).toHaveAttribute('aria-hidden', 'true');
-      await expect(illustration).toHaveAttribute(
-        'width',
-        String(expected.width),
-      );
-      await expect(illustration).toHaveAttribute(
-        'height',
-        String(expected.height),
-      );
-      await expect(card.getByRole('img')).toHaveCount(0);
-      await expect
-        .poll(() =>
-          illustration.evaluate((el: HTMLImageElement) => ({
-            complete: el.complete,
-            width: el.naturalWidth,
-            height: el.naturalHeight,
-          })),
-        )
-        .toEqual({
-          complete: true,
-          width: expected.width,
-          height: expected.height,
-        });
-      const imageBox = await illustration.boundingBox();
-      const introductionBox = await card
-        .locator('.project-card-introduction')
-        .boundingBox();
-      const textBox = await card
-        .locator('.project-card-introduction > div')
-        .boundingBox();
-      expect(imageBox).not.toBeNull();
-      expect(introductionBox).not.toBeNull();
-      expect(textBox).not.toBeNull();
-      expect(Math.abs(imageBox!.width - expected.width)).toBeLessThan(1);
-      expect(Math.abs(imageBox!.height - expected.height)).toBeLessThan(1);
-      expect(imageBox!.x).toBeGreaterThanOrEqual(textBox!.x + textBox!.width);
-      expect(imageBox!.x + imageBox!.width).toBeLessThanOrEqual(
-        introductionBox!.x + introductionBox!.width + 1,
-      );
-      expect(imageBox!.y).toBeGreaterThanOrEqual(introductionBox!.y);
-      expect(imageBox!.y + imageBox!.height).toBeLessThanOrEqual(
-        introductionBox!.y + introductionBox!.height + 1,
-      );
-    }
-    await page.setViewportSize({ width: 320, height: 900 });
-    for (const expected of governanceProjectIllustrations)
-      await expect(
-        page.locator(`#${expected.anchor} .project-card-illustration`),
-      ).toBeHidden();
-    expect(
-      await page.evaluate(
-        () =>
-          document.documentElement.scrollWidth <=
-          document.documentElement.clientWidth,
-      ),
-    ).toBe(true);
-  });
-
-  test(`${locale}: governança mantém Macro/Micro fora dos cards e usa a hierarquia dos projetos de línguas`, async ({
-    page,
-  }) => {
-    await page.goto(required.path);
+  const stepName = `${locale}: governança mantém Macro/Micro fora dos cards e usa a hierarquia dos projetos de línguas`;
+  await test.step(stepName, async () => {
     const governance = page.locator('#governance');
     await expect(
       governance.getByRole('heading', {
@@ -190,6 +104,10 @@ for (const locale of ['pt', 'en'] as const) {
       else await expect(card.locator('a[href^="mailto:"]')).toHaveCount(0);
     }
   });
+}
+
+for (const locale of ['pt', 'en'] as const) {
+  const required = governanceProjects[locale];
 
   test(`${locale}: os painéis de governança preservam descrições, restrições e recursos e funcionam com teclado`, async ({
     page,
@@ -203,7 +121,7 @@ for (const locale of ['pt', 'en'] as const) {
       ]);
       await expect(card.locator('details[open]')).toHaveCount(0);
       await expect(panels.first()).toHaveAttribute('id', expected.aboutId);
-      for (const panel of await panels.all()) await assertNativePanel(panel);
+      for (const panel of await panels.all()) await assertKeyboardPanel(panel);
       const about = panels.first();
       await about.locator('summary').press('Enter');
       if ('history' in expected) {

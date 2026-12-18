@@ -25,6 +25,27 @@ Arquivos gerados, dependências e relatórios são ignorados pelos linters. O lo
 - A CI guarda relatório HTML, screenshot e trace das falhas por 14 dias, mesmo se os testes falharem. Não há retries para mascarar instabilidade. A revisão visual é manual, sem comparação automática de imagens.
 - O preview local serve o arquivo existente `/404.html` com 200; o teste de URL inexistente exige status 404 e o conteúdo da página de erro. Status HTTP, cache e tratamento de URLs na infraestrutura USP precisam ser verificados após a configuração real do servidor.
 
+## Execução e desempenho da suíte
+
+Cada projeto abre uma vez cada página obrigatória para verificar conteúdo, metadados e estrutura. As leituras de títulos e das seções de Início, Sobre e Pesquisas usam o viewport inicial e aparecem como etapas nomeadas no relatório. O cadastro de uma etapa para um caminho fora de `requiredPages` interrompe a coleta. Interações com teclado, foco, menus, mídia ou troca de página continuam em cenários próprios.
+
+As ilustrações de Línguas e Governança compartilham uma navegação em Pesquisas. Verificamos as quatro imagens a 1440 px, com as regras de proporção e tamanho de cada grupo, e depois o estado oculto a 320 px. Os painéis usam a mesma sequência de teclado em casos separados, com confirmação de que o corpo ficou oculto ao fechar.
+
+Ao final de cada caso de conteúdo, medimos o transbordamento na largura do projeto e em 320 px, sempre com 800 px de altura. São 304 medições nas 38 páginas dos quatro projetos, mais oito por HTML de notícia ou paginação adicional. Para investigar uma falha, filtre o caso pelo caminho e abra a etapa no relatório do Playwright. Uma falha anterior pode impedir a execução das etapas seguintes da mesma página.
+
+Quatro cenários do cabeçalho definem o tamanho antes de cada navegação. A tabela distribui as larguras entre projetos que diferem apenas pelo viewport. Cada linha roda em PT e EN, com e sem JavaScript, totalizando 72 verificações de largura a 900 px de altura.
+
+| Cenário                     | Desktop (px)     | Mobile (px)                     |
+| --------------------------- | ---------------- | ------------------------------- |
+| Composição e idiomas        | 1440, 1280, 1241 | 1240, 1239, 1024, 800, 390, 320 |
+| Links diretos e setas       | 1440             | 390                             |
+| Linhas e submenus estreitos | 1239, 1240       | 320, 390, 800                   |
+| Painéis de desktop          | 1440             | 1241                            |
+
+Execute os quatro projetos para cobrir a matriz inteira. A varredura de todos os HTML continua independente da lista obrigatória. Ela verifica cada fragmento contra os IDs do destino e faz um GET por URL sem o fragmento, preservando a consulta. O navegador bloqueia requisições externas. Na troca de idioma, o teste aguarda o carregamento do destino final antes de encerrar a página.
+
+Para comparar versões no Mac, use a mediana de três execuções completas de `/usr/bin/time -p npm run quality` por versão, na mesma porta e com as mesmas versões de Node, npm e Chromium. Registre `real`, a duração dos testes de configuração e a duração do Playwright separadamente. Os tempos individuais se sobrepõem entre workers. Preserve os quatro workers locais e os dois da CI. Mantenha as retentativas desativadas e guarde o trace e a captura de tela das falhas nos dois ambientes. Confira os requisitos e as etapas executadas ao comparar contagens de casos.
+
 ## Alertas e exceções
 
 Complexidade ciclomática de funções JavaScript/TypeScript acima de **10** gera `warning`. O limite é provisório e orienta revisão de responsabilidades e legibilidade; não impede aprovação sozinho. Não use `--max-warnings=0` para transformar esse aviso em uma barreira indireta. Não há limite geral de linhas para `.astro`, cobertura global mínima ou pontuação agregada.

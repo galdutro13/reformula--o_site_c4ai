@@ -1,5 +1,6 @@
-import { test, expect, type Locator } from '@playwright/test';
-import { languageProjectIllustrations, languageProjects } from './requirements';
+import { test, expect, type Locator, type Page } from '@playwright/test';
+import { assertKeyboardPanel } from './research-index';
+import { languageProjects } from './requirements';
 const misplacedNlp2Text =
   'syntactically annotated texts for building robust tagging and parsing models;';
 
@@ -34,95 +35,10 @@ async function assertProjectLayout(cards: Locator, columns: number) {
   }
 }
 
-async function assertKeyboardPanel(panel: Locator) {
-  const summary = panel.locator(':scope > summary');
-  await summary.focus();
-  await expect(summary).toBeFocused();
-  await expect(summary).toHaveCSS('outline-style', 'solid');
-  await expect(summary).not.toHaveCSS('outline-width', '0px');
-  await expect(panel.locator(':scope > .panel-body')).toBeHidden();
-  await summary.press('Enter');
-  await expect(panel).toHaveAttribute('open', '');
-  await expect(panel.locator(':scope > .panel-body')).toBeVisible();
-  await summary.press('Space');
-  await expect(panel).not.toHaveAttribute('open');
-  await expect(panel.locator(':scope > .panel-body')).toBeHidden();
-}
-
-for (const locale of ['pt', 'en'] as const) {
+export async function assertLanguageProjects(page: Page, locale: 'pt' | 'en') {
   const required = languageProjects[locale];
-
-  test(`${locale}: cards usam as ilustrações locais do Figma com proporção e decoração preservadas`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(required.path);
-    for (const expected of languageProjectIllustrations) {
-      const card = page.locator(`#${expected.anchor}`);
-      const illustration = card.locator(
-        '.project-card-introduction img.project-card-illustration',
-      );
-      await expect(illustration).toHaveCount(1);
-      await expect(illustration).toBeVisible();
-      await expect(illustration).toHaveAttribute('src', expected.src);
-      await expect(illustration).toHaveAttribute('alt', '');
-      await expect(illustration).toHaveAttribute('aria-hidden', 'true');
-      await expect(illustration).toHaveAttribute(
-        'width',
-        String(expected.width),
-      );
-      await expect(illustration).toHaveAttribute(
-        'height',
-        String(expected.height),
-      );
-      await expect(card.getByRole('img')).toHaveCount(0);
-      await expect
-        .poll(() =>
-          illustration.evaluate((el: HTMLImageElement) => ({
-            complete: el.complete,
-            width: el.naturalWidth,
-            height: el.naturalHeight,
-          })),
-        )
-        .toEqual({
-          complete: true,
-          width: expected.width,
-          height: expected.height,
-        });
-      const imageBox = await illustration.boundingBox();
-      const introductionBox = await card
-        .locator('.project-card-introduction')
-        .boundingBox();
-      const textBox = await card
-        .locator('.project-card-introduction > div')
-        .boundingBox();
-      expect(imageBox).not.toBeNull();
-      expect(introductionBox).not.toBeNull();
-      expect(textBox).not.toBeNull();
-      expect(Math.abs(imageBox!.width - imageBox!.height)).toBeLessThan(1);
-      expect(imageBox!.x).toBeGreaterThanOrEqual(textBox!.x + textBox!.width);
-      expect(imageBox!.x + imageBox!.width).toBeLessThanOrEqual(
-        introductionBox!.x + introductionBox!.width + 1,
-      );
-    }
-    await page.setViewportSize({ width: 320, height: 900 });
-    for (const expected of languageProjectIllustrations)
-      await expect(
-        page.locator(`#${expected.anchor} .project-card-illustration`),
-      ).toBeHidden();
-    expect(
-      await page.evaluate(
-        () =>
-          document.documentElement.scrollWidth <=
-          document.documentElement.clientWidth,
-      ),
-    ).toBe(true);
-  });
-
-  test(`${locale}: projetos de línguas têm título dominante, resumo, frentes e liderança separados`, async ({
-    page,
-  }) => {
-    await page.goto(required.path);
+  const stepName = `${locale}: projetos de línguas têm título dominante, resumo, frentes e liderança separados`;
+  await test.step(stepName, async () => {
     const cards = page.locator('#languages article.research-project-card');
     await expect(cards).toHaveCount(2);
     for (const [index, expected] of required.cards.entries()) {
@@ -193,6 +109,10 @@ for (const locale of ['pt', 'en'] as const) {
       misplacedNlp2Text,
     );
   });
+}
+
+for (const locale of ['pt', 'en'] as const) {
+  const required = languageProjects[locale];
 
   test(`${locale}: descrição completa, equipe e recursos permanecem em painéis nativos com teclado`, async ({
     page,

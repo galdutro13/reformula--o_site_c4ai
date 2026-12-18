@@ -1,4 +1,4 @@
-import { test, expect, type Locator } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { homeHero } from './requirements';
 
 async function assertHeroLayout(hero: Locator, desktop: boolean) {
@@ -107,13 +107,10 @@ async function assertHeroLayout(hero: Locator, desktop: boolean) {
   }
 }
 
-for (const locale of ['pt', 'en'] as const) {
+export async function assertHomeHero(page: Page, locale: 'pt' | 'en') {
   const required = homeHero[locale];
-
-  test(`${locale}: destaque inicial mantém título e ilustração e apresenta CTA descritivo`, async ({
-    page,
-  }) => {
-    await page.goto(required.path);
+  const stepName = `${locale}: destaque inicial mantém título e ilustração e apresenta CTA descritivo`;
+  await test.step(stepName, async () => {
     const hero = page.locator('.home-hero');
     await expect(hero).toHaveCount(1);
     const heading = hero.getByRole('heading', {
@@ -157,6 +154,10 @@ for (const locale of ['pt', 'en'] as const) {
         height: required.imageHeight,
       });
   });
+}
+
+for (const locale of ['pt', 'en'] as const) {
+  const required = homeHero[locale];
 
   test(`${locale}: CTA inicial responde a foco e hover e abre Sobre por teclado`, async ({
     page,

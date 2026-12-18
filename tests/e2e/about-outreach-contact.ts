@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { aboutUpdate } from './requirements';
 
 function headingStyle(heading: Locator) {
@@ -32,12 +32,10 @@ async function assertColumns(
   }
 }
 
-for (const locale of ['pt', 'en'] as const) {
+export async function assertOutreachContact(page: Page, locale: 'pt' | 'en') {
   const required = aboutUpdate[locale];
-  test(`${locale}: difusão, contato e privacidade seguem a hierarquia e a composição responsiva`, async ({
-    page,
-  }) => {
-    await page.goto(required.path);
+  const stepName = `${locale}: difusão, contato e privacidade seguem a hierarquia e a composição responsiva`;
+  await test.step(stepName, async () => {
     const sections = [
       required.outreach,
       required.contact,
@@ -78,7 +76,10 @@ for (const locale of ['pt', 'en'] as const) {
       stacked,
     );
   });
+}
 
+for (const locale of ['pt', 'en'] as const) {
+  const required = aboutUpdate[locale];
   test(`${locale}: ações de difusão e privacidade, telefone e perfil funcionam por links nativos`, async ({
     page,
   }) => {

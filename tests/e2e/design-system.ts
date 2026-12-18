@@ -67,12 +67,13 @@ export async function publicationRows(rows: Locator) {
 }
 
 export async function assertPublication(page: Page, path: string) {
-  const date = page.locator('.article-heading time');
-  assertPublicationDate(
-    path,
-    (await date.getAttribute('datetime'))!,
-    (await date.innerText()).trim(),
-  );
+  const date = await page
+    .locator('.article-heading time')
+    .evaluate((el: HTMLTimeElement) => ({
+      iso: el.dateTime,
+      text: el.innerText.trim(),
+    }));
+  assertPublicationDate(path, date.iso, date.text);
   await expect(page.locator('.article-banner')).toHaveCount(0);
   await expect(
     page.locator(
@@ -93,40 +94,42 @@ export async function assertPublication(page: Page, path: string) {
   ).toHaveCount(1);
 }
 
+// As duas línguas compartilham a mesma 404.
+export const headingPaths = [
+  '/',
+  '/en/',
+  '/pt/sobre/',
+  '/en/about/',
+  '/pt/pesquisas/',
+  '/en/research/',
+  '/pt/noticias/',
+  '/en/news/',
+  '/pt/noticias/page/2/',
+  '/en/news/page/2/',
+  articles.find((a) => a.locale === 'pt')!.path,
+  articles.find((a) => a.locale === 'en')!.path,
+  '/404.html',
+];
+
+export async function assertPageHeading(page: Page, path: string) {
+  await test.step('Escala e alinhamento das aberturas e dos títulos internos', async () => {
+    const mobile = page.viewportSize()!.width === 390;
+    const home = path === '/' || path === '/en/';
+    const h1 = page.locator('h1');
+    const size = mobile ? 32 : home ? 40 : 48;
+    const line = mobile ? 38 : home ? 48 : 56;
+    await expect(h1).toHaveCSS('font-size', size + 'px');
+    await expect(h1).toHaveCSS('line-height', line + 'px');
+    await expect(h1).toHaveCSS('font-weight', home ? '700' : '400');
+    await expect(h1).toHaveCSS('font-family', /Nunito Sans/);
+    expect((await h1.boundingBox())!.x).toBe(mobile ? 16 : 112);
+  });
+}
+
 for (const locale of ['pt', 'en'] as const) {
   const pt = locale === 'pt';
   const research = pt ? '/pt/pesquisas/' : '/en/research/';
   const about = pt ? '/pt/sobre/' : '/en/about/';
-  const news = pt ? '/pt/noticias/' : '/en/news/';
-  const home = pt ? '/' : '/en/';
-  test(
-    locale + ': escala e alinhamento das aberturas e dos títulos internos',
-    async ({ page }) => {
-      const mobile = page.viewportSize()!.width === 390;
-      for (const path of [
-        home,
-        about,
-        research,
-        news,
-        news + 'page/2/',
-        articles.find((a) => a.locale === locale)!.path,
-        '/404.html',
-      ]) {
-        await page.goto(path);
-        const h1 = page.locator('h1');
-        const size = mobile ? 32 : path === home ? 40 : 48;
-        const line = mobile ? 38 : path === home ? 48 : 56;
-        await expect(h1).toHaveCSS('font-size', size + 'px');
-        await expect(h1).toHaveCSS('line-height', line + 'px');
-        await expect(h1).toHaveCSS(
-          'font-weight',
-          path === home ? '700' : '400',
-        );
-        await expect(h1).toHaveCSS('font-family', /Nunito Sans/);
-        expect((await h1.boundingBox())!.x).toBe(mobile ? 16 : 112);
-      }
-    },
-  );
   test(
     locale +
       ': símbolos institucionais, acessos e controles distintos de expansão',

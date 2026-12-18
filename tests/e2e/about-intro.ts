@@ -116,13 +116,10 @@ async function assertIntroLayout(page: Page, width: number, height: number) {
   ).toBe(true);
 }
 
-for (const locale of ['pt', 'en'] as const) {
+export async function assertAboutIntro(page: Page, locale: 'pt' | 'en') {
   const required = aboutIntro[locale];
-
-  test(`${locale}: Sobre apresenta identidade, descrição, pesquisas e dois canais complementares`, async ({
-    page,
-  }) => {
-    await page.goto(required.path);
+  const stepName = `${locale}: Sobre apresenta identidade, descrição, pesquisas e dois canais complementares`;
+  await test.step(stepName, async () => {
     const hero = page.locator('.page-about .page-hero');
     await expect(hero).not.toContainText(required.removedEyebrow);
     await expect(hero.locator('.about-hero-copy > h1:first-child')).toHaveCount(
@@ -210,6 +207,10 @@ for (const locale of ['pt', 'en'] as const) {
     ).toHaveCount(0);
     await expect(page.locator('.page-about astro-island')).toHaveCount(0);
   });
+}
+
+for (const locale of ['pt', 'en'] as const) {
+  const required = aboutIntro[locale];
 
   test(`${locale}: Sobre mantém sequência de teclado, foco e acesso nativo a pesquisas`, async ({
     page,
